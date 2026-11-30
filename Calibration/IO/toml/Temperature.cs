@@ -57,14 +57,14 @@ namespace Calibration.IO.toml
                 {
                     case "callib": calibColumn = i; break;
                     case "adc_t": adc_tColumn = i; break;
-                    case "reference": refColumn = i; break;
+                    case "reference_t": refColumn = i; break;
                 }
             }
 
             if (adc_tColumn == null)
                 throw new DataErrorException("Отсутствует столбец с АЦП температуры (adc_t)");
             if (refColumn == null)
-                throw new DataErrorException("Отсутствует столбец с эталонной температурой (reference)");
+                throw new DataErrorException("Отсутствует столбец с эталонной температурой (reference_t)");
 
 
             int index = 0;
@@ -307,7 +307,7 @@ namespace Calibration.IO.toml
         {
             var lines = new List<string>
             {
-                "callib;    adc_t    ; t_reference ;   t_value   ;  t_abs.error"
+                "callib;    adc_t    ; reference_t ;   value_t   ;  abs.error_t"
             };
             for (int i = 0; i < data.T_Adc.Length; i++)
             {

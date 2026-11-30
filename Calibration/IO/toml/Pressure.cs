@@ -60,7 +60,7 @@ namespace Calibration.IO.toml
                     case "callib": calibColumn = i; break;
                     case "adc_p": adc_pColumn = i; break;
                     case "adc_tp": adc_tColumn = i; break;
-                    case "reference": refColumn = i; break;
+                    case "reference_p": refColumn = i; break;
                 }
             }
             
@@ -69,7 +69,7 @@ namespace Calibration.IO.toml
             if (adc_tColumn == null)
                 throw new DataErrorException("Отсутствует столбец с АЦП термокомпинсации (adc_tp)");
             if (refColumn == null)
-                throw new DataErrorException("Отсутствует столбец с эталонным давлением (reference)");
+                throw new DataErrorException("Отсутствует столбец с эталонным давлением (reference_p)");
 
 
             int index = 0;
@@ -397,7 +397,7 @@ namespace Calibration.IO.toml
         {
             var lines = new List<string>
             {
-                "callib;   adc_p     ;    adc_tp   ; p_reference ;   p_value   ;  p_abs.error"
+                "callib;   adc_p     ;    adc_tp   ; reference_p ;   value_p   ;  abs.error_p"
             };
             for (int i = 0; i < data.P_Adc.Length; i++)
             {
