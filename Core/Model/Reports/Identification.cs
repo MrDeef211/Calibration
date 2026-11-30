@@ -29,6 +29,21 @@ namespace Core.Model.Reports
             User = user;
         }
 
+        public Identification(
+            string model,
+            string serialNumber,
+            string softwareVersion,
+            string standId,
+            string user)
+        {
+            TimeStamp = DateTimeOffset.Now;
+            Model = model;
+            SerialNumber = serialNumber;
+            SoftwareVersion = softwareVersion;
+            StandId = standId;
+            User = user;
+        }
+
 
     }
 }

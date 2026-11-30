@@ -1,100 +1,376 @@
-﻿using Core.Model.Reports;
+﻿using Core.Model.Exceptions;
+using Core.Model.Pressure;
+using Core.Model.Reports;
 using Core.Model.Temperature;
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Serialization;
+using Tomlyn.Syntax;
 
 namespace Calibration.IO.toml
 {
     internal static class Temperature
     {
-        #region Чтение
+        #region Чтение        
 
-        //public static TemperatureData ReadFile(string path)
-        //{
-        //    var text = File.ReadAllText(path);
+        public static TemperatureData? ReadFile(string path)
+        {
+            var text = File.ReadAllText(path);
 
-        //    TomlTable root = TomlSerializer.Deserialize(text, CalibrationTomlContext.Default.TomlTable)
-        //        ?? throw new Exception("Файл пустой или неверный формат");
+            TomlTable root = TomlSerializer.Deserialize<TomlTable>(text, CalibrationTomlContext.Default.TomlTable)
+                ?? throw new FileErrorException("Файл пустой или неверный формат");
 
-        //    var paramsBlock = (TomlTable)root["params"];
-        //    var dataBlock = (TomlTable)root["data"];
+            TomlTable paramsBlock;
 
-        //    string data = (string)dataBlock["measurements_csv"];
+            try
+            {
+                paramsBlock = (TomlTable)root["model_parameters_temperature"];
+            }
+            catch
+            {
+                return null;
+            }
 
-        //    string[] dataLines = data.Split('\n');
-        //    string[] cells;
+            var dataBlock = (TomlTable)root["data"];
 
-        //    double[] t_adc = new double[dataLines.Length];
-        //    double[] t_ref = new double[dataLines.Length];
-        //    int[] indexes = new int[dataLines.Length];
-        //    int calibratedPoints = 0;
+            string data = (string)dataBlock["measurements_csv"];
 
-        //    int index = 0;
-        //    while (index < dataLines.Length)
-        //    {
-        //        string? line = dataLines[index];
-        //        if (line == null || line == "") break;
+            string[] lines = data.Split('\n');
+            string[] dataLines = lines[1..];
+            string[] cells;
 
-        //        cells = Regex.Split(line.Replace(',', '.'), @"[\s;]+");
+            double[] t_adc = new double[dataLines.Length];
+            double[] t_ref = new double[dataLines.Length];
+            int[] indexes = new int[dataLines.Length];
+            int calibratedPoints = 0;
 
-        //        if (double.TryParse(cells[0], out double t1))
-        //            t_adc[index] = t1;
-        //        else
-        //            break;
+            string[] headers = Regex.Split(lines[0].Replace(',', '.'), @"[\s;]+");
 
-        //        if (double.TryParse(cells[1], out double t2))
-        //            t_ref[index] = t2;
-        //        else
-        //            break;
+            int? calibColumn = null;
+            int? adc_tColumn = null;
+            int? refColumn = null;
 
-        //        if (cells[2] == "*" || cells[2] == "true")
-        //        {
-        //            indexes[calibratedPoints] = index;
-        //            calibratedPoints++;
-        //        }
+            for (int i = 0; i < headers.Length; i++)
+            {
+                switch (headers[i])
+                {
+                    case "callib": calibColumn = i; break;
+                    case "adc_t": adc_tColumn = i; break;
+                    case "reference": refColumn = i; break;
+                }
+            }
 
-        //        index++;
-        //    }
+            if (adc_tColumn == null)
+                throw new DataErrorException("Отсутствует столбец с АЦП температуры");
+            if (refColumn == null)
+                throw new DataErrorException("Отсутствует столбец с эталонной температурой");
 
-        //    if (index < dataLines.Length)
-        //    {
-        //        Array.Resize(ref t_adc, index);
-        //        Array.Resize(ref t_ref, index);
-        //    }
 
-        //    if (calibratedPoints == 0)
-        //        for (calibratedPoints = 0; calibratedPoints < t_adc.Length; calibratedPoints++)
-        //            indexes[calibratedPoints] = calibratedPoints;
+            int index = 0;
+            while (index < dataLines.Length)
+            {
+                string? line = dataLines[index];
+                if (line == null || line == "") break;
 
-        //    if (calibratedPoints < indexes.Length)
-        //        Array.Resize(ref indexes, calibratedPoints);
+                cells = Regex.Split(line.Replace(',', '.'), @"[\s;]+");
 
-        //    return new TemperatureData(
-        //        (bool)paramsBlock["normilize"],
-        //        (int)paramsBlock["pow"],
-        //        indexes,
-        //        t_adc,
-        //        t_ref,
-        //        (double)paramsBlock["t_adc_min"],
-        //        (double)paramsBlock["t_adc_max"],
-        //        (double)paramsBlock["t_min"],
-        //        (double)paramsBlock["t_max"]
-        //    );
-        //}
+                if (calibColumn != null && (cells[calibColumn.Value] == "*" || cells[calibColumn.Value] == "true"))
+                {
+                    indexes[calibratedPoints] = index;
+                    calibratedPoints++;
+                }
+
+                if (double.TryParse(cells[adc_tColumn.Value], out double t))
+                    t_adc[index] = t;
+                else
+                    break;
+
+                if (double.TryParse(cells[refColumn.Value], out double p2))
+                    t_ref[index] = p2;
+                else
+                    break;
+
+                index++;
+            }
+
+            if (index < dataLines.Length)
+            {
+                Array.Resize(ref t_adc, index);
+                Array.Resize(ref t_ref, index);
+            }
+
+            if (calibratedPoints == 0)
+                for (calibratedPoints = 0; calibratedPoints < t_adc.Length; calibratedPoints++)
+                    indexes[calibratedPoints] = calibratedPoints;
+
+            if (calibratedPoints < indexes.Length)
+                Array.Resize(ref indexes, calibratedPoints);
+
+            bool normalize = (string)paramsBlock["normalize"] == "true";
+
+            TomlArray adc_range_t = (TomlArray)paramsBlock["adc_range_t"];
+            TomlArray range_t = (TomlArray)paramsBlock["range_t"];
+
+            var temperatureData = new TemperatureData(
+                normalize,
+                (int)(long)paramsBlock["polynomial_degree_t"],
+                indexes,
+                (string)paramsBlock["unit_t"],
+                t_adc,
+                t_ref,
+                [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
+                Convert.ToDouble(paramsBlock["max_error_pct_limit"], CultureInfo.InvariantCulture),
+                Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
+                Convert.ToDouble(paramsBlock["rms_error_pct_limit"], CultureInfo.InvariantCulture)
+            );
+
+            return temperatureData;
+        }
 
         #endregion
 
         #region Запись
 
-        internal static void Print(Identification id, Exception ex, string path)
+        public static void Write(Identification? id, TemperatureData? data, Exception ex, string path)
         {
-            throw new NotImplementedException();
+            var doc = new DocumentSyntax();
+
+            if (id != null)
+            {
+                var idTable = new TableSyntax("identification");
+                idTable.AddLeadingTriviaNewLine();
+
+                AddKeyValue(idTable, "timestamp", new StringValueSyntax(id.TimeStamp.ToString("yyyy-MM-ddTHH:mm:ss")), "Время калибровки");
+                AddKeyValue(idTable, "model", new StringValueSyntax(id.Model), "Модель прибора");
+                AddKeyValue(idTable, "serial_number", new StringValueSyntax(id.SerialNumber), "Серийный номер");
+                AddKeyValue(idTable, "software_version", new StringValueSyntax(id.SoftwareVersion), "Версия ПО");
+                AddKeyValue(idTable, "stand_id", new StringValueSyntax(id.StandId), "Идентификатор стенда");
+                AddKeyValue(idTable, "user", new StringValueSyntax(id.User), "Пользователь");
+                AddKeyValue(idTable, "type", new StringValueSyntax("Pressure"), "Тип калибровки");
+
+                doc.Tables.Add(idTable);
+            }
+
+            if (data != null)
+            {
+                var paramsTable = new TableSyntax("model_parameters_temperature");
+                paramsTable.AddLeadingTriviaNewLine();
+
+                AddKeyValue(paramsTable, "method", new StringValueSyntax("OLS"), "Метод калибровки");
+                AddKeyValue(paramsTable, "unit_t", new StringValueSyntax(data.Unit_t), "Единица измерения температуры");
+                AddKeyValue(paramsTable, "normalize", new StringValueSyntax(data.Normalize ? "true" : "false"), "Присутствует нормализация");
+                AddKeyValue(paramsTable, "polynomial_degree_t", new IntegerValueSyntax(data.T_Pow), "Степень полинома по температуре");
+
+                AddKeyValue(paramsTable, "range_t", CreateArray(data.Range_t), "Диапазон температуры");
+                AddKeyValue(paramsTable, "adc_range_t", CreateArray(data.Adc_Range_t), "Диапазон АЦП температуры");
+
+                AddKeyValue(paramsTable, "max_error_limit", new FloatValueSyntax(data.LimitMaxError), "Допуск макс. погрешности");
+                AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск СКО");
+                AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск макс. приведённой погрешности");
+                AddKeyValue(paramsTable, "rms_error_pct_limit", new FloatValueSyntax(data.LimitStandardRelativeError), "Допуск приведённого СКО");
+
+                doc.Tables.Add(paramsTable);
+            }
+
+            var resultTable = new TableSyntax("result");
+            resultTable.AddLeadingTriviaNewLine();
+            AddKeyValue(resultTable, "status", new StringValueSyntax(FormatStatus(false)));
+            AddKeyValue(resultTable, "error_info", new StringValueSyntax(ex.Message));
+            doc.Tables.Add(resultTable);
+
+            string tomlText = doc.ToString();
+
+            const string header =
+                "#                ПРОТОКОЛ КАЛИБРОВКИ ТЕМПЕРАТУРЫ С ОШИБКОЙ\n" +
+                "#==============================================================================\n";
+
+            File.WriteAllText(path, header + tomlText);
+            Console.WriteLine(header + tomlText);
         }
 
         public static void Write(Identification id, TemperatureData data, TemperatureCalibrationResult result, string path)
         {
-            throw new NotImplementedException();
+            var doc = new DocumentSyntax();
+
+            // [identification]
+            var idTable = new TableSyntax("identification");
+            idTable.AddLeadingTriviaNewLine();
+            AddKeyValue(idTable, "timestamp", new StringValueSyntax(id.TimeStamp.ToString("yyyy-MM-ddTHH:mm:ss")), "Время калибровки");
+            AddKeyValue(idTable, "model", new StringValueSyntax(id.Model), "Модель прибора");
+            AddKeyValue(idTable, "serial_number", new StringValueSyntax(id.SerialNumber), "Серийный номер");
+            AddKeyValue(idTable, "software_version", new StringValueSyntax(id.SoftwareVersion), "Версия ПО");
+            AddKeyValue(idTable, "stand_id", new StringValueSyntax(id.StandId), "Идентификатор стенда");
+            AddKeyValue(idTable, "user", new StringValueSyntax(id.User), "Пользователь");
+            AddKeyValue(idTable, "type", new StringValueSyntax("Temperature"), "Тип калибровки");
+            doc.Tables.Add(idTable);
+
+            // [model_parameters]
+            var paramsTable = new TableSyntax("model_parameters_temperature");
+            paramsTable.AddLeadingTriviaNewLine();
+            AddKeyValue(paramsTable, "method", new StringValueSyntax("OLS"), "Метод калибровки");
+            AddKeyValue(paramsTable, "unit_t", new StringValueSyntax(data.Unit_t), "Единица измерения температуры");
+            AddKeyValue(paramsTable, "normalize", new StringValueSyntax(data.Normalize ? "true" : "false"), "Присутствует нормализация");
+            AddKeyValue(paramsTable, "polynomial_degree_t", new IntegerValueSyntax(data.T_Pow), "Степень полинома по температуре");
+            AddKeyValue(paramsTable, "range_t", CreateArray(data.Range_t), "Диапазон температуры");
+            AddKeyValue(paramsTable, "adc_range_t", CreateArray(data.Adc_Range_t), "Диапазон АЦП температуры");
+            AddKeyValue(paramsTable, "max_error_limit", new FloatValueSyntax(data.LimitMaxError), "Допуск макс. погрешности");
+            AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск СКО");
+            AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск макс. приведённой погрешности");
+            AddKeyValue(paramsTable, "rms_error_pct_limit", new FloatValueSyntax(data.LimitStandardRelativeError), "Допуск приведённого СКО");
+            doc.Tables.Add(paramsTable);
+
+
+
+            bool calibOk = TemperatureValidator.CheckCalibrationError(data, result, out string calibError);
+
+            bool testOk = TemperatureValidator.CheckTestError(data, result, out string testError);
+
+            bool mathOk = TemperatureValidator.CheckMathError(data, result, out string mathError);
+
+
+            // [metrology_calib_result]
+            var calibTable = new TableSyntax("metrology_calib_result");
+            calibTable.AddLeadingTriviaNewLine();
+            AddKeyValue(calibTable, "status", new StringValueSyntax(FormatStatus(calibOk)));
+            AddKeyValue(calibTable, "error_info", new StringValueSyntax(calibError));
+            AddKeyValue(calibTable, "max_error", new FloatValueSyntax(result.Errors.CalibrationMaxError), "Максимальная погрешность");
+            AddKeyValue(calibTable, "rms_error", new FloatValueSyntax(result.Errors.CalibrationStandardError), "СКО");
+            AddKeyValue(calibTable, "max_error_pct", new FloatValueSyntax(result.Errors.CalibrationMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
+            AddKeyValue(calibTable, "rms_error_pct", new FloatValueSyntax(result.Errors.CalibrationRelativeStandardError * 100), "приведённое СКО, %");
+            doc.Tables.Add(calibTable);
+
+            // [metrology_test_result]
+            var testTable = new TableSyntax("metrology_test_result");
+            testTable.AddLeadingTriviaNewLine();
+            AddKeyValue(testTable, "status", new StringValueSyntax(FormatStatus(testOk)));
+            AddKeyValue(testTable, "error_info", new StringValueSyntax(testError));
+            AddKeyValue(testTable, "max_error", new FloatValueSyntax(result.Errors.TestMaxError), "Максимальная погрешность");
+            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.Errors.TestStandardError), "СКО");
+            AddKeyValue(testTable, "max_error_pct", new FloatValueSyntax(result.Errors.TestMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
+            AddKeyValue(testTable, "rms_error_pct", new FloatValueSyntax(result.Errors.TestRelativeStandardError * 100), "приведённое СКО, %");
+            doc.Tables.Add(testTable);
+
+            // [math_stability]
+            var mathTable = new TableSyntax("math_stability");
+            mathTable.AddLeadingTriviaNewLine();
+            AddKeyValue(mathTable, "status", new StringValueSyntax(FormatStatus(mathOk)));
+            AddKeyValue(mathTable, "error_info", new StringValueSyntax(mathError));
+            AddKeyValue(mathTable, "check_count", new IntegerValueSyntax(result.MonotonicityReport.Nt), "Количество точек проверки");
+            AddKeyValue(mathTable, "monotonicity_ok", new BooleanValueSyntax(result.MonotonicityReport.Verdict == MonotonicityVerdict.Ok), "Монотонность соблюдена");
+            AddKeyValue(mathTable, "monotonicity_violations", new IntegerValueSyntax(result.MonotonicityReport.ViolationsCount), "Количество нарушений монотонности");
+            AddKeyValue(mathTable, "min_derivative_g", new FloatValueSyntax(result.MonotonicityReport.MinAbsG), "Минимальная производная");
+            AddKeyValue(mathTable, "mean_derivative_g", new FloatValueSyntax(result.MonotonicityReport.MeanAbsG), "Средняя производная");
+            doc.Tables.Add(mathTable);
+
+            // [polynomial]
+            var polyTable = new TableSyntax("polynomial");
+            polyTable.AddLeadingTriviaNewLine();
+            AddKeyValue(polyTable, "number_of_coefficients", new IntegerValueSyntax(
+                result.Coefficients.Length), "Количество коэффициентов");
+            AddKeyValue(polyTable, "formula", new StringValueSyntax(
+                $"T(t) = sum a[i] * t^i,  i=0..{data.T_Pow}"), "Формула полинома");
+
+            AddKeyValue(paramsTable, "coefficients", CreateArray(result.Coefficients), "Коэффициенты полинома");
+
+            // [data]
+            var dataTable = new TableSyntax("data");
+            dataTable.AddLeadingTriviaNewLine();
+            AddKeyValue(dataTable, "number_of_points", new IntegerValueSyntax(data.T_Adc.Length), "Общее количество точек");
+
+            string rawText = CreateCsvContent(data, result);
+
+            string escapedText = rawText.Replace("\"\"\"", "\\\"\"\"");
+
+            var token = new SyntaxToken(TokenKind.StringMulti, $"\"\"\"\n{escapedText}\"\"\"");
+
+            var csvString = new StringValueSyntax { Token = token };
+            var csvItem = new KeyValueSyntax("measurements_csv", csvString);
+            dataTable.Items.Add(csvItem);
+            doc.Tables.Add(dataTable);
+
+            string tomlText = doc.ToString();
+
+            const string header =
+                "#                ПРОТОКОЛ КАЛИБРОВКИ ТЕМПЕРАТУРЫ\n" +
+                "#==============================================================================\n";
+
+            File.WriteAllText(path, header + tomlText);
+            Console.WriteLine(header + tomlText);
         }
+
+        private static string FormatStatus(bool ok) => ok ? "✅️ - PASS" : "❌️ - FAIL";
+
+        private static void AddKeyValue(TableSyntax table, string key, ValueSyntax value, string? comment = null)
+        {
+            var item = new KeyValueSyntax(key, value);
+            if (comment != null)
+                item.AddTrailingComment(comment);
+            table.Items.Add(item);
+        }
+
+        private static ArraySyntax CreateArray<T>(T[] values) where T : notnull
+        {
+            var array = new ArraySyntax
+            {
+                OpenBracket = new SyntaxToken(TokenKind.OpenBracket, "["),
+                CloseBracket = new SyntaxToken(TokenKind.CloseBracket, "]")
+            };
+
+            for (int i = 0; i < values.Length; i++)
+            {
+                ValueSyntax valueSyntax = values[i] switch
+                {
+                    double d => new FloatValueSyntax(d),
+                    int i2 => new IntegerValueSyntax(i2),
+                    long l => new IntegerValueSyntax(l),
+                    string s => new StringValueSyntax(s),
+                    bool b => new BooleanValueSyntax(b),
+                    _ => throw new NotSupportedException($"Тип {typeof(T)} не поддерживается")
+                };
+
+                var item = new ArrayItemSyntax { Value = valueSyntax };
+
+                if (i < values.Length - 1)
+                {
+                    item.Comma = new SyntaxToken(TokenKind.Comma, ",")
+                    {
+                        TrailingTrivia =
+                        [
+                            new(TokenKind.Whitespaces, " ")
+                        ]
+                    };
+                }
+
+                array.Items.Add(item);
+            }
+
+            return array;
+        }
+
+        private static string CreateCsvContent(TemperatureData data, TemperatureCalibrationResult result)
+        {
+            var lines = new List<string>
+            {
+                "callib;    adc_t    ; t_reference ;   t_value   ;  t_abs.error"
+            };
+            for (int i = 0; i < data.T_Adc.Length; i++)
+            {
+                bool isCalib = data.CalibrationIndexes.Contains(i);
+                lines.Add(
+                    $"{(isCalib ? "true" : ""),-6};   " +
+                    $"{data.T_Adc[i],-10:F3};   " +
+                    $"{data.T_Values[i],-10:F3};   " +
+                    $"{result.T[i],-10:F3};   " +
+                    $"{result.DT[i]:F6}");
+            }
+            lines.Add("");
+            return string.Join("\n", lines);
+        }
+
         #endregion
     }
 

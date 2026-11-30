@@ -9,7 +9,20 @@ stand_id = "STEND-03"
 user = "Иванов И.И."
 type = "Pressure"
 
-[model_parameters]
+[model_parameters_temperature]
+method = "Direct QR"
+unit_t = "deg"
+normalize = "true"
+polynomial_degree_t = 4
+range_t = [-50, 150]
+adc_range_t = [2300, 3200]
+max_error_limit = 1
+rms_error_limit = 1
+max_error_pct_limit = 0.1
+rms_error_pct_limit = 0.1
+
+
+[model_parameters_pressure]
 method = "Direct QR"
 unit_p = "bar"
 unit_t = "deg"

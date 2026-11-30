@@ -33,8 +33,8 @@ public static class Calibrator
         double[] dt;
         double[] et;
 
-        double min = temperatureData.T_AdcMin;
-        double max = temperatureData.T_AdcMax;
+        double min = temperatureData.Adc_Range_t[0];
+        double max = temperatureData.Adc_Range_t[1];
 
         double[] coefficients;
 
@@ -42,7 +42,7 @@ public static class Calibrator
 
         normalizer = new PointsNormalizer(min, max, 0.1);
 
-        if (temperatureData.Normilize)
+        if (temperatureData.Normalize)
         {
             calibrationt_adc = normalizer.Normalize(calibrationt_adc);
             t_adc = normalizer.Normalize(t_adc);
@@ -60,7 +60,7 @@ public static class Calibrator
         );
 
         dt = Difference(t, t_ref);
-        et = Quotient(dt, temperatureData.T_Max - temperatureData.T_Min);
+        et = Quotient(dt, temperatureData.Range_t[1] - temperatureData.Range_t[0]);
 
         TemperatureMonotonicityReport report = new(coefficients);
 
@@ -69,10 +69,9 @@ public static class Calibrator
             t,
             dt,
             et,
-            GetStandardDeviation(dt),
-            GetStandardDeviation(et),
             normalizer,
-            report
+            report,
+            new Errors(t_calibrationIndexes, dt, et)
         );
     }
 

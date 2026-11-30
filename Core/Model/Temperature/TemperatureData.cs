@@ -2,47 +2,45 @@
 {
     public class TemperatureData
     {
-        public bool Normilize { get; set; }
+        public bool Normalize { get; set; }
         public int T_Pow { get; init; }
         public int[] CalibrationIndexes { get; init; }
+        public string Unit_t { get; init; }
         public double[] T_Adc { get; init; }
         public double[] T_Values { get; init; }
-        public double T_AdcMin { get; init; }
-        public double T_AdcMax { get; init; }
-        public double T_Min { get; init; }
-        public double T_Max { get; init; }
+        public double[] Range_t { get; init; }
+        public double[] Adc_Range_t { get; init; }
+        public double LimitMaxError { get; init; }
+        public double LimitMaxRelativeError { get; init; }
+        public double LimitStandardError { get; init; }
+        public double LimitStandardRelativeError { get; init; }
 
         public TemperatureData(
-            bool normilize,
-            int t_pow,
+            bool normalize,
+            int pow,
             int[] calibrationIndexes,
-            double[] t_adc,
-            double[] refer,
-            double t_adcMin,
-            double t_adcMax,
-            double t_min,
-            double t_max)
+            string unit_t,
+            double[] adc,
+            double[] values,
+            double[] range_t,
+            double[] adc_Range_t,
+            double limitMaxError,
+            double limitMaxRelativeError,
+            double limitStandardError,
+            double limitStandardRelativeError)
         {
-            Normilize = normilize;
-            T_Pow = t_pow;
+            Normalize = normalize;
+            T_Pow = pow;
             CalibrationIndexes = calibrationIndexes;
-            T_Adc = t_adc;
-            T_Values = refer;
-            T_AdcMin = t_adcMin;
-            T_AdcMax = t_adcMax;
-            T_Min = t_min;
-            T_Max = t_max;
-        }
-        public TemperatureData()
-        {
-            T_Pow = 0;
-            CalibrationIndexes = [];
-            T_Adc = [];
-            T_Values = [];
-            T_AdcMin = 0;
-            T_AdcMax = 0;
-            T_Min = 0;
-            T_Max = 0;
+            Unit_t = unit_t;
+            T_Adc = adc;
+            T_Values = values;
+            Range_t = range_t;
+            Adc_Range_t = adc_Range_t;
+            LimitMaxError = limitMaxError;
+            LimitMaxRelativeError = limitMaxRelativeError;
+            LimitStandardError = limitStandardError;
+            LimitStandardRelativeError = limitStandardRelativeError;
         }
     }
 }

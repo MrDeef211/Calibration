@@ -11,22 +11,32 @@ namespace Calibration.IO.toml
 {
     internal static class Pressure
     {
-        #region Чтение
+        #region Чтение        
 
-        public static (PressureData, Identification) ReadFile(string path)
+        public static PressureData? ReadFile(string path)
         {
             var text = File.ReadAllText(path);
 
             TomlTable root = TomlSerializer.Deserialize<TomlTable>(text, CalibrationTomlContext.Default.TomlTable)
                 ?? throw new FileErrorException("Файл пустой или неверный формат");
 
-            var identificationBlock = (TomlTable)root["identification"];
-            var paramsBlock = (TomlTable)root["model_parameters"];
+            TomlTable paramsBlock;
+
+            try
+            {
+                paramsBlock = (TomlTable)root["model_parameters_pressure"];
+            }
+            catch
+            {
+                return null;
+            }
+
             var dataBlock = (TomlTable)root["data"];
 
             string data = (string)dataBlock["measurements_csv"];
 
-            string[] dataLines = data.Split('\n')[1..];
+            string[] lines = data.Split('\n');
+            string[] dataLines = lines[1..];
             string[] cells;
 
             double[] p_adc = new double[dataLines.Length];
@@ -34,6 +44,32 @@ namespace Calibration.IO.toml
             double[] p_ref = new double[dataLines.Length];
             int[] indexes = new int[dataLines.Length];
             int calibratedPoints = 0;
+
+            string[] headers = Regex.Split(lines[0].Replace(',', '.'), @"[\s;]+");
+
+            int? calibColumn = null;
+            int? adc_pColumn = null;
+            int? adc_tColumn = null;
+            int? refColumn = null;
+
+            for (int i = 0; i < headers.Length; i++)
+            {
+                switch (headers[i])
+                {
+                    case "callib": calibColumn = i; break;
+                    case "adc_p": adc_pColumn = i; break;
+                    case "adc_tp": adc_tColumn = i; break;
+                    case "reference": refColumn = i; break;
+                }
+            }
+            
+            if (adc_pColumn == null)
+                throw new DataErrorException("Отсутствует столбец с АЦП давления");
+            if (adc_tColumn == null)
+                throw new DataErrorException("Отсутствует столбец с АЦП термокомпинсации");
+            if (refColumn == null)
+                throw new DataErrorException("Отсутствует столбец с эталонным давлением");
+
 
             int index = 0;
             while (index < dataLines.Length)
@@ -43,23 +79,23 @@ namespace Calibration.IO.toml
 
                 cells = Regex.Split(line.Replace(',', '.'), @"[\s;]+");
 
-                if (cells.Length > 0 && (cells[0] == "*" || cells[0] == "true"))
+                if (calibColumn != null && (cells[calibColumn.Value] == "*" || cells[calibColumn.Value] == "true"))
                 {
                     indexes[calibratedPoints] = index;
                     calibratedPoints++;
                 }
 
-                if (double.TryParse(cells[1], out double p1))
+                if (double.TryParse(cells[adc_pColumn.Value], out double p1))
                     p_adc[index] = p1;
                 else
                     break;
 
-                if (double.TryParse(cells[2], out double t))
+                if (double.TryParse(cells[adc_tColumn.Value], out double t))
                     t_adc[index] = t;
                 else
                     break;
 
-                if (double.TryParse(cells[3], out double p2))
+                if (double.TryParse(cells[refColumn.Value], out double p2))
                     p_ref[index] = p2;
                 else
                     break;
@@ -81,29 +117,12 @@ namespace Calibration.IO.toml
             if (calibratedPoints < indexes.Length)
                 Array.Resize(ref indexes, calibratedPoints);
 
-            TomlDateTime? time = null;
-            try
-            {
-                time = (TomlDateTime)identificationBlock["timestamp"];
-            }
-            catch { }
-
             bool normalize = (string)paramsBlock["normalize"] == "true";
 
             TomlArray adc_range_p = (TomlArray)paramsBlock["adc_range_p"];
             TomlArray adc_range_t = (TomlArray)paramsBlock["adc_range_t"];
             TomlArray range_p = (TomlArray)paramsBlock["range_p"];
             TomlArray range_t = (TomlArray)paramsBlock["range_t"];
-
-
-            var identification = new Identification(
-                time?.DateTime,
-                (string)identificationBlock["model"],
-                (string)identificationBlock["serial_number"],
-                (string)identificationBlock["software_version"],
-                (string)identificationBlock["stand_id"],
-                (string)identificationBlock["user"]
-                );
 
             var pressureData = new PressureData(
                 normalize,
@@ -125,7 +144,7 @@ namespace Calibration.IO.toml
                 Convert.ToDouble(paramsBlock["rms_error_pct_limit"], CultureInfo.InvariantCulture)
             );
 
-            return (pressureData, identification);
+            return pressureData;
         }
 
         #endregion
@@ -154,7 +173,7 @@ namespace Calibration.IO.toml
 
             if (data != null)
             {
-                var paramsTable = new TableSyntax("model_parameters");
+                var paramsTable = new TableSyntax("model_parameters_pressure");
                 paramsTable.AddLeadingTriviaNewLine();
 
                 AddKeyValue(paramsTable, "method", new StringValueSyntax("Direct QR"), "Метод калибровки");
@@ -210,7 +229,7 @@ namespace Calibration.IO.toml
             doc.Tables.Add(idTable);
 
             // [model_parameters]
-            var paramsTable = new TableSyntax("model_parameters");
+            var paramsTable = new TableSyntax("model_parameters_pressure");
             paramsTable.AddLeadingTriviaNewLine();
             AddKeyValue(paramsTable, "method", new StringValueSyntax("Direct QR"), "Метод калибровки");
             AddKeyValue(paramsTable, "unit_p", new StringValueSyntax(data.Unit_p), "Единица измерения давления");
@@ -426,7 +445,7 @@ namespace Calibration.IO.toml
         {
             var lines = new List<string>
             {
-                "callib;   adc_p     ;    adc_t    ;  reference  ;    value    ;   abs.error"
+                "callib;   adc_p     ;    adc_tp   ; p_reference ;   p_value   ;  p_abs.error"
             };
             for (int i = 0; i < data.P_Adc.Length; i++)
             {

@@ -1,5 +1,4 @@
 ﻿using static Core.MathTool;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Core.Model.Reports
 {

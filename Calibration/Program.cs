@@ -3,6 +3,7 @@ using Core;
 using Core.Model.Exceptions;
 using Core.Model.Pressure;
 using Core.Model.Reports;
+using Core.Model.Temperature;
 using Tomlyn;
 using Tomlyn.Model;
 
@@ -137,19 +138,37 @@ internal class Program
 
         try
         {
-            (pressureData, id) = Pressure.ReadFile(inputFile);
+            id = Reader.ReadId(inputFile);
+            pressureData = Pressure.ReadFile(inputFile);
+            if (pressureData == null)
+                return;
             PressureCalibrationResult result = Calibrator.CalibratePressure(pressureData);
             Pressure.Write(id, pressureData, result, outputFile);
         }
         catch (Exception ex)
         {
-            Pressure.Write(null, null, ex, BuildErrorPath(outputFile));
+            Pressure.Write(id, pressureData, ex, BuildErrorPath(outputFile));
         }
     }
 
     private static void RunTemperatureCalibration(string inputFile, string outputFile)
     {
-        // TODO
+        TemperatureData? temperatureData = null;
+        Identification? id = null;
+
+        try
+        {
+            id = Reader.ReadId(inputFile);
+            temperatureData = Temperature.ReadFile(inputFile);
+            if (temperatureData == null)
+                return;
+            TemperatureCalibrationResult result = Calibrator.CalibrateTemperature(temperatureData);
+            Temperature.Write(id, temperatureData, result, outputFile);
+        }
+        catch (Exception ex)
+        {
+            Temperature.Write(id, temperatureData, ex, BuildErrorPath(outputFile));
+        }
     }
 
     private static string BuildDefaultOutputName(string inputPath)

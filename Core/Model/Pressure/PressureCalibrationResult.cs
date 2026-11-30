@@ -17,8 +17,8 @@ namespace Core.Model.Pressure
         /// Приведённая погрешность в каждой точке
         /// </summary>
         public double[] EP { get; init; }
-        public PointsNormalizer PNormilizer { get; init; }
-        public PointsNormalizer TNormilizer { get; init; }
+        public PointsNormalizer PNormalizer { get; init; }
+        public PointsNormalizer TNormalizer { get; init; }
         public FitReport FitReport { get; init; }
         public PressureMonotonicityReport MonotonicityReport { get; init; }
 
@@ -27,8 +27,8 @@ namespace Core.Model.Pressure
             double[] p,
             double[] dP,
             double[] eP,
-            PointsNormalizer pNormilizer,
-            PointsNormalizer tNormilizer,
+            PointsNormalizer pNormalizer,
+            PointsNormalizer tNormalizer,
             FitReport fitReport,
             PressureMonotonicityReport monotonicityReport)
         {
@@ -36,8 +36,8 @@ namespace Core.Model.Pressure
             P = p;
             DP = dP;
             EP = eP;
-            PNormilizer = pNormilizer;
-            TNormilizer = tNormilizer;
+            PNormalizer = pNormalizer;
+            TNormalizer = tNormalizer;
             FitReport = fitReport;
             MonotonicityReport = monotonicityReport;
         }
