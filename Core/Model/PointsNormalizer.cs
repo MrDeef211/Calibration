@@ -14,8 +14,8 @@ public class PointsNormalizer
 
     private readonly double _mint;
     private readonly double _maxt;
-    private const string _tmaxStr = "tmaximum";
-    private const string _tminStr = "tminimum";
+    private const string _tmaxStr = "maximum";
+    private const string _tminStr = "minimum";
 
     public PointsNormalizer(double min, double max, double tolerance = 0)
     {
@@ -28,7 +28,7 @@ public class PointsNormalizer
         Half = (max - min) / 2;
         InvHalf = 2 / (max - min);
         _mint = min - tolerance * (max - min);
-        _maxt = max - tolerance * (max - min);
+        _maxt = max + tolerance * (max - min);
     }
     public double Normalize(double value)
     {

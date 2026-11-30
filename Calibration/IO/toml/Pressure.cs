@@ -65,11 +65,11 @@ namespace Calibration.IO.toml
             }
             
             if (adc_pColumn == null)
-                throw new DataErrorException("Отсутствует столбец с АЦП давления");
+                throw new DataErrorException("Отсутствует столбец с АЦП давления (adc_p)");
             if (adc_tColumn == null)
-                throw new DataErrorException("Отсутствует столбец с АЦП термокомпинсации");
+                throw new DataErrorException("Отсутствует столбец с АЦП термокомпинсации (adc_tp)");
             if (refColumn == null)
-                throw new DataErrorException("Отсутствует столбец с эталонным давлением");
+                throw new DataErrorException("Отсутствует столбец с эталонным давлением (reference)");
 
 
             int index = 0;
@@ -262,10 +262,10 @@ namespace Calibration.IO.toml
             calibTable.AddLeadingTriviaNewLine();
             AddKeyValue(calibTable, "status", new StringValueSyntax(FormatStatus(calibOk)));
             AddKeyValue(calibTable, "error_info", new StringValueSyntax(calibError));
-            AddKeyValue(calibTable, "max_error", new FloatValueSyntax(result.FitReport.CalibrationMaxError), "Максимальная погрешность");
-            AddKeyValue(calibTable, "rms_error", new FloatValueSyntax(result.FitReport.CalibrationStandardError), "СКО");
-            AddKeyValue(calibTable, "max_error_pct", new FloatValueSyntax(result.FitReport.CalibrationMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
-            AddKeyValue(calibTable, "rms_error_pct", new FloatValueSyntax(result.FitReport.CalibrationRelativeStandardError * 100), "приведённое СКО, %");
+            AddKeyValue(calibTable, "max_error", new FloatValueSyntax(result.Errors.CalibrationMaxError), "Максимальная погрешность");
+            AddKeyValue(calibTable, "rms_error", new FloatValueSyntax(result.Errors.CalibrationStandardError), "СКО");
+            AddKeyValue(calibTable, "max_error_pct", new FloatValueSyntax(result.Errors.CalibrationMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
+            AddKeyValue(calibTable, "rms_error_pct", new FloatValueSyntax(result.Errors.CalibrationRelativeStandardError * 100), "приведённое СКО, %");
             doc.Tables.Add(calibTable);
 
             // [metrology_test_result]
@@ -273,10 +273,10 @@ namespace Calibration.IO.toml
             testTable.AddLeadingTriviaNewLine();
             AddKeyValue(testTable, "status", new StringValueSyntax(FormatStatus(testOk)));
             AddKeyValue(testTable, "error_info", new StringValueSyntax(testError));
-            AddKeyValue(testTable, "max_error", new FloatValueSyntax(result.FitReport.TestMaxError), "Максимальная погрешность");
-            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.FitReport.TestStandardError), "СКО");
-            AddKeyValue(testTable, "max_error_pct", new FloatValueSyntax(result.FitReport.TestMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
-            AddKeyValue(testTable, "rms_error_pct", new FloatValueSyntax(result.FitReport.TestRelativeStandardError * 100), "приведённое СКО, %");
+            AddKeyValue(testTable, "max_error", new FloatValueSyntax(result.Errors.TestMaxError), "Максимальная погрешность");
+            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.Errors.TestStandardError), "СКО");
+            AddKeyValue(testTable, "max_error_pct", new FloatValueSyntax(result.Errors.TestMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
+            AddKeyValue(testTable, "rms_error_pct", new FloatValueSyntax(result.Errors.TestRelativeStandardError * 100), "приведённое СКО, %");
             doc.Tables.Add(testTable);
 
             // [math_stability]

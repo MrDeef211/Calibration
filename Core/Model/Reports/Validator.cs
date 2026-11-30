@@ -11,13 +11,13 @@ namespace Core.Model.Reports
         public static bool CheckCalibrationError(PressureData data, PressureCalibrationResult result, out string errors)
         {
             var errorsList = new List<string>();
-            if (result.FitReport.CalibrationMaxError > data.LimitMaxError)
+            if (result.Errors.CalibrationMaxError > data.LimitMaxError)
                 errorsList.Add("Максимальная погрешность больше допустимой");
-            if (result.FitReport.CalibrationStandardError > data.LimitStandardError)
+            if (result.Errors.CalibrationStandardError > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-            if (result.FitReport.CalibrationMaxRelativeError * 100 > data.LimitMaxRelativeError)
+            if (result.Errors.CalibrationMaxRelativeError * 100 > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
-            if (result.FitReport.CalibrationRelativeStandardError * 100 > data.LimitStandardRelativeError)
+            if (result.Errors.CalibrationRelativeStandardError * 100 > data.LimitStandardRelativeError)
                 errorsList.Add("Среднеквадратичная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)
@@ -30,13 +30,13 @@ namespace Core.Model.Reports
         public static bool CheckTestError(PressureData data, PressureCalibrationResult result, out string errors)
         {
             var errorsList = new List<string>();
-            if (result.FitReport.TestMaxError > data.LimitMaxError)
+            if (result.Errors.TestMaxError > data.LimitMaxError)
                 errorsList.Add("Максимальная погрешность больше допустимой");
-            if (result.FitReport.TestStandardError > data.LimitStandardError)
+            if (result.Errors.TestStandardError > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-            if (result.FitReport.TestMaxRelativeError * 100 > data.LimitMaxRelativeError)
+            if (result.Errors.TestMaxRelativeError * 100 > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
-            if (result.FitReport.TestRelativeStandardError * 100 > data.LimitStandardRelativeError)
+            if (result.Errors.TestRelativeStandardError * 100 > data.LimitStandardRelativeError)
                 errorsList.Add("Среднеквадратичная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)

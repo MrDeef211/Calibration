@@ -1,5 +1,4 @@
 ﻿using Core.Model.Reports;
-using static Core.MathTool;
 
 namespace Core.Model.Temperature
 {
@@ -40,38 +39,5 @@ namespace Core.Model.Temperature
             MonotonicityReport = monotonicityReport;
             Errors = errors;
         }
-    }
-
-    public class Errors
-    {
-        public double TestStandardError { get; init; }
-        public double TestRelativeStandardError { get; init; }
-        public double TestMaxError { get; init; }
-        public double TestMaxRelativeError { get; init; }
-        public double CalibrationStandardError { get; init; }
-        public double CalibrationRelativeStandardError { get; init; }
-        public double CalibrationMaxError { get; init; }
-        public double CalibrationMaxRelativeError { get; init; }
-
-        public Errors(int[] calibration_indexes, double[] dt, double[] et)
-        {
-            double[] cal_dt = new double[calibration_indexes.Length];
-            double[] cal_et = new double[calibration_indexes.Length];
-
-            for (int i = 0; i < calibration_indexes.Length; i++)
-            {
-                cal_dt[i] = dt[calibration_indexes[i]];
-                cal_et[i] = et[calibration_indexes[i]];
-            }
-
-            TestStandardError = GetStandardDeviation(dt);
-            TestRelativeStandardError = GetStandardDeviation(et);
-            TestMaxError = dt.Max(d => double.IsFinite(d) ? Math.Abs(d) : 0);
-            TestMaxRelativeError = et.Max(d => double.IsFinite(d) ? Math.Abs(d) : 0);
-            CalibrationStandardError = GetStandardDeviation(cal_dt);
-            CalibrationRelativeStandardError = GetStandardDeviation(cal_et);
-            CalibrationMaxError = cal_dt.Max(d => double.IsFinite(d) ? Math.Abs(d) : 0);
-            CalibrationMaxRelativeError = cal_et.Max(d => double.IsFinite(d) ? Math.Abs(d) : 0);
-        }
-    }
+    }    
 }

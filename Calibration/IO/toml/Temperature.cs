@@ -62,9 +62,9 @@ namespace Calibration.IO.toml
             }
 
             if (adc_tColumn == null)
-                throw new DataErrorException("Отсутствует столбец с АЦП температуры");
+                throw new DataErrorException("Отсутствует столбец с АЦП температуры (adc_t)");
             if (refColumn == null)
-                throw new DataErrorException("Отсутствует столбец с эталонной температурой");
+                throw new DataErrorException("Отсутствует столбец с эталонной температурой (reference)");
 
 
             int index = 0;
@@ -273,7 +273,9 @@ namespace Calibration.IO.toml
             AddKeyValue(polyTable, "formula", new StringValueSyntax(
                 $"T(t) = sum a[i] * t^i,  i=0..{data.T_Pow}"), "Формула полинома");
 
-            AddKeyValue(paramsTable, "coefficients", CreateArray(result.Coefficients), "Коэффициенты полинома");
+            AddKeyValue(polyTable, "coefficients", CreateArray(result.Coefficients), "Коэффициенты полинома");
+
+            doc.Tables.Add(polyTable);
 
             // [data]
             var dataTable = new TableSyntax("data");

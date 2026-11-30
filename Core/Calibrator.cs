@@ -40,7 +40,7 @@ public static class Calibrator
 
         PointsNormalizer normalizer;
 
-        normalizer = new PointsNormalizer(min, max, 0.1);
+        normalizer = new PointsNormalizer(min, max, 0);
 
         if (temperatureData.Normalize)
         {
@@ -137,14 +137,13 @@ public static class Calibrator
         PressureMonotonicityReport monotonicityReport = new(coefficients);
 
         FitReport fitReport = new(
-            pressureData.CalibrationIndexes,
             calibrationt_p_adc,
             calibrationt_t_adc,
-            dp,
-            ep,
             coefficients
         );
 
-        return new PressureCalibrationResult(coefficients, p, dp, ep, p_normalizer, t_normalizer, fitReport, monotonicityReport);
+        Errors errors = new(pressureData.CalibrationIndexes, dp, ep);
+
+        return new PressureCalibrationResult(coefficients, p, dp, ep, p_normalizer, t_normalizer, fitReport, monotonicityReport, errors);
     }
 }
