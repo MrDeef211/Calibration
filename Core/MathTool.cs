@@ -275,14 +275,11 @@ public static class MathTool
         double[] p_ref)
     {
         int K = p_ref.Length;
-        int L = (p_pow + 1) * (t_pow + 1);
 
         var H = BuildDesignMatrix(p_pow, t_pow, p_adc, t_adc);
         var y = BuildTargetVector(p_ref);
 
-        var svd = H.Svd(computeVectors: false);
-        int rank = svd.S.Count(s => s > 1e-10 * svd.S[0]);
-        ValidateForFit(K, p_pow, t_pow, rank);
+        ValidateForFit(K, p_pow, t_pow);
 
         var qr = H.QR(QRMethod.Thin);
         var aVec = qr.R.Solve(qr.Q.Transpose() * y);
@@ -507,7 +504,7 @@ public static class MathTool
         return y;
     }
 
-    private static void ValidateForFit(int K, int n, int m, int rankH)
+    private static void ValidateForFit(int K, int n, int m)
     {
         int L = (n + 1) * (m + 1);
         if (K < L)

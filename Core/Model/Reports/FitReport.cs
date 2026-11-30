@@ -17,8 +17,8 @@ namespace Core.Model.Reports
             var H = BuildDesignMatrix(coeffs.GetLength(0) - 1, coeffs.GetLength(1) - 1, calibration_p_adc, calibration_t_adc);
 
             var svd = H.Svd(computeVectors: false);
-            double cond = svd.S[0] / svd.S[^1];
-            int rank = svd.S.Count(s => s > 1e-10 * svd.S[0]);
+            double cond = svd.ConditionNumber;
+            int rank = svd.Rank;
 
             ConditionNumber = cond;
             Rank = rank;
