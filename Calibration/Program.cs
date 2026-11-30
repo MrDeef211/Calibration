@@ -28,8 +28,8 @@ internal class Program
         }
         catch (Exception ex)
         {
-            string fallbackName = args.Length > 0 ? args[0] : DefaultInputFile;
-            Pressure.Write(null, null, ex, BuildPrefixedPath(fallbackName, "error_"));
+            string fallbackName = args.Length > 0 ? args[0] : DefaultInputFile;         
+            Pressure.Write(null, null, ex, BuildErrorPath(fallbackName));
             return;
         }
 
@@ -143,7 +143,7 @@ internal class Program
         }
         catch (Exception ex)
         {
-            Pressure.Write(id, pressureData, ex, BuildPrefixedPath(outputFile, "error_"));
+            Pressure.Write(null, null, ex, BuildErrorPath(outputFile));
         }
     }
 
@@ -159,11 +159,25 @@ internal class Program
         return Path.Combine(dir, nameWithoutExt + DefaultOutputSuffix);
     }
 
+    private static string BuildErrorPath(string filePath)
+    {
+        string file = BuildPrefixedPath(filePath, "Error ");
+        return BuildSuffixPath(file, " " + DateTime.Now.ToString("yy-MM-dd_HH-mm"));        
+    }
+
     private static string BuildPrefixedPath(string filePath, string prefix)
     {
         string dir = Path.GetDirectoryName(filePath) ?? string.Empty;
         string fileName = Path.GetFileName(filePath);
         return Path.Combine(dir, prefix + fileName);
+    }
+
+    private static string BuildSuffixPath(string filePath, string suffix)
+    {
+        string dir = Path.GetDirectoryName(filePath) ?? string.Empty;
+        string fileName = Path.GetFileNameWithoutExtension(filePath);
+        string ext = Path.GetExtension(filePath);
+        return Path.Combine(dir, fileName + suffix + ext);
     }
 
     private static bool HasValidExtension(string? fileName) =>
