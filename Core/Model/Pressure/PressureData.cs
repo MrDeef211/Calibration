@@ -2,7 +2,7 @@
 {
     public class PressureData
     {
-        public bool Normilize { get; set; }
+        public bool Normalize { get; set; }
         public int P_Pow { get; init; }
         public int T_Pow { get; init; }
         public int[] CalibrationIndexes { get; init; }
@@ -21,7 +21,7 @@
         public double LimitStandardRelativeError { get; init; }
 
         public PressureData(
-            bool normilize,
+            bool normalize,
             int p_pow,
             int t_pow,
             int[] calibrationIndexes,
@@ -39,7 +39,7 @@
             double limitStandardError,
             double limitStandardRelativeError)
         {
-            Normilize = normilize;
+            Normalize = normalize;
             P_Pow = p_pow;
             T_Pow = t_pow;
             CalibrationIndexes = calibrationIndexes;

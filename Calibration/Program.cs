@@ -138,7 +138,7 @@ internal class Program
 
         try
         {
-            id = Reader.ReadId(inputFile);
+            id = TomlBase.ReadId(inputFile);
             pressureData = Pressure.ReadFile(inputFile);
             if (pressureData == null)
                 return;
@@ -158,7 +158,7 @@ internal class Program
 
         try
         {
-            id = Reader.ReadId(inputFile);
+            id = TomlBase.ReadId(inputFile);
             temperatureData = Temperature.ReadFile(inputFile);
             if (temperatureData == null)
                 return;

@@ -109,7 +109,7 @@ public static class Calibrator
         double[] p_adc = pressureData.P_Adc;
         double[] t_adc = pressureData.T_Adc;
 
-        if (pressureData.Normilize)
+        if (pressureData.Normalize)
         {
             calibrationt_p_adc = p_normalizer.Normalize(calibrationt_p_adc);
             calibrationt_t_adc = t_normalizer.Normalize(calibrationt_t_adc);

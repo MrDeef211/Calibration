@@ -1,13 +1,12 @@
 ﻿using Core.Model.Exceptions;
-using Core.Model.Pressure;
 using Core.Model.Reports;
 using Core.Model.Temperature;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Tomlyn;
 using Tomlyn.Model;
-using Tomlyn.Serialization;
 using Tomlyn.Syntax;
+using static Calibration.IO.toml.TomlBase;
 
 namespace Calibration.IO.toml
 {
@@ -302,55 +301,6 @@ namespace Calibration.IO.toml
             Console.WriteLine(header + tomlText);
         }
 
-        private static string FormatStatus(bool ok) => ok ? "✅️ - PASS" : "❌️ - FAIL";
-
-        private static void AddKeyValue(TableSyntax table, string key, ValueSyntax value, string? comment = null)
-        {
-            var item = new KeyValueSyntax(key, value);
-            if (comment != null)
-                item.AddTrailingComment(comment);
-            table.Items.Add(item);
-        }
-
-        private static ArraySyntax CreateArray<T>(T[] values) where T : notnull
-        {
-            var array = new ArraySyntax
-            {
-                OpenBracket = new SyntaxToken(TokenKind.OpenBracket, "["),
-                CloseBracket = new SyntaxToken(TokenKind.CloseBracket, "]")
-            };
-
-            for (int i = 0; i < values.Length; i++)
-            {
-                ValueSyntax valueSyntax = values[i] switch
-                {
-                    double d => new FloatValueSyntax(d),
-                    int i2 => new IntegerValueSyntax(i2),
-                    long l => new IntegerValueSyntax(l),
-                    string s => new StringValueSyntax(s),
-                    bool b => new BooleanValueSyntax(b),
-                    _ => throw new NotSupportedException($"Тип {typeof(T)} не поддерживается")
-                };
-
-                var item = new ArrayItemSyntax { Value = valueSyntax };
-
-                if (i < values.Length - 1)
-                {
-                    item.Comma = new SyntaxToken(TokenKind.Comma, ",")
-                    {
-                        TrailingTrivia =
-                        [
-                            new(TokenKind.Whitespaces, " ")
-                        ]
-                    };
-                }
-
-                array.Items.Add(item);
-            }
-
-            return array;
-        }
-
         private static string CreateCsvContent(TemperatureData data, TemperatureCalibrationResult result)
         {
             var lines = new List<string>
@@ -372,10 +322,5 @@ namespace Calibration.IO.toml
         }
 
         #endregion
-    }
-
-    [TomlSerializable(typeof(TomlTable))]
-    internal partial class CalibrationTomlContext : TomlSerializerContext
-    {
     }
 }
