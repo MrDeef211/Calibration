@@ -29,7 +29,7 @@ internal class Program
         }
         catch (Exception ex)
         {
-            string fallbackName = args.Length > 0 ? args[0] : DefaultInputFile;         
+            string fallbackName = args.Length > 0 ? args[0] : DefaultInputFile;
             Pressure.Write(null, null, ex, BuildErrorPath(fallbackName));
             return;
         }
@@ -181,7 +181,7 @@ internal class Program
     private static string BuildErrorPath(string filePath)
     {
         string file = BuildPrefixedPath(filePath, "Error ");
-        return BuildSuffixPath(file, " " + DateTime.Now.ToString("yy-MM-dd_HH-mm"));        
+        return BuildSuffixPath(file, " " + DateTime.Now.ToString("yy-MM-dd_HH-mm"));
     }
 
     private static string BuildPrefixedPath(string filePath, string prefix)

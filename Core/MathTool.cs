@@ -113,7 +113,7 @@ public static class MathTool
         {
             if (!double.IsFinite(dev))
                 continue;
-            deviation +=  dev * dev;
+            deviation += dev * dev;
             deviasionCount++;
         }
         deviation /= deviasionCount;

@@ -1,8 +1,5 @@
 ﻿using Core.Model.Pressure;
 using Core.Model.Temperature;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Core.Model.Reports
 {
@@ -22,7 +19,7 @@ namespace Core.Model.Reports
 
             if (errorsList.Count == 0)
                 errors = "Ошибок нет";
-            else 
+            else
                 errors = string.Join(", ", errorsList);
             return errorsList.Count == 0;
         }
@@ -57,7 +54,7 @@ namespace Core.Model.Reports
             if (result.FitReport.Rank < result.Coefficients.Length)
                 errorsList.Add($"rank(H)={result.FitReport.Rank} < {result.Coefficients.Length}: матрица вырождена");
             if (result.FitReport.ConditionNumber > 100000)
-                errorsList.Add($"Число обусловленности больше 10^5, решение нестабильное");
+                errorsList.Add($"Число обусловленности больше 10^5, решение нестабильное{(data.Normalize ? "" : ", примените нормировку")}");
 
             if (errorsList.Count == 0)
                 errors = "Ошибок нет";

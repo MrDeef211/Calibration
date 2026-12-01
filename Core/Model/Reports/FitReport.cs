@@ -7,7 +7,7 @@ namespace Core.Model.Reports
         public double ConditionNumber { get; init; }
         public int Rank { get; init; }
         public int CalibrationPoints { get; init; }
-        public int Coefficients { get; init; }        
+        public int Coefficients { get; init; }
 
         public FitReport(
             double[] calibration_p_adc,

@@ -63,7 +63,7 @@ namespace Calibration.IO.toml
                     case "reference_p": refColumn = i; break;
                 }
             }
-            
+
             if (adc_pColumn == null)
                 throw new DataErrorException("Отсутствует столбец с АЦП давления (adc_p)");
             if (adc_tColumn == null)
@@ -141,7 +141,7 @@ namespace Calibration.IO.toml
                 [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                 Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["max_error_pct_limit"], CultureInfo.InvariantCulture),
-                Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),                
+                Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["rms_error_pct_limit"], CultureInfo.InvariantCulture)
             );
 
