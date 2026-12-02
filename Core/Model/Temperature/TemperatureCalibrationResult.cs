@@ -39,5 +39,5 @@ namespace Core.Model.Temperature
             MonotonicityReport = monotonicityReport;
             Errors = errors;
         }
-    }    
+    }
 }

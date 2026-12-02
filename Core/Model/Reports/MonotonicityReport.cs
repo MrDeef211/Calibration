@@ -141,7 +141,7 @@ namespace Core.Model.Reports
             int expectedSign = 0,
             double delta = double.NaN,
             double deltaFraction = 0.02)
-        {            
+        {
             if (nv < 2 || nu < 2)
                 throw new DataErrorException("Размерность сетки не может быть меньше 2");
 

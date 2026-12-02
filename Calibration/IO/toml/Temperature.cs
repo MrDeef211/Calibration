@@ -10,7 +10,7 @@ using static Calibration.IO.toml.TomlBase;
 
 namespace Calibration.IO.toml
 {
-    internal static class Temperature
+    internal static partial class Temperature
     {
         #region Чтение        
 
@@ -45,7 +45,7 @@ namespace Calibration.IO.toml
             int[] indexes = new int[dataLines.Length];
             int calibratedPoints = 0;
 
-            string[] headers = Regex.Split(lines[0].Replace(',', '.'), @"[\s;]+");
+            string[] headers = Separator().Split(lines[0].Replace(',', '.'));
 
             int? calibColumn = null;
             int? adc_tColumn = null;
@@ -73,7 +73,7 @@ namespace Calibration.IO.toml
                 string? line = dataLines[index];
                 if (line == null || line == "") break;
 
-                cells = Regex.Split(line.Replace(',', '.'), @"[\s;]+");
+                cells = Separator().Split(line.Replace(',', '.'));
 
                 if (calibColumn != null && (cells[calibColumn.Value] == "*" || cells[calibColumn.Value] == "true"))
                 {
@@ -322,6 +322,9 @@ namespace Calibration.IO.toml
             lines.Add("");
             return string.Join("\n", lines);
         }
+
+        [GeneratedRegex(@"[\s;]+")]
+        private static partial Regex Separator();
 
         #endregion
     }

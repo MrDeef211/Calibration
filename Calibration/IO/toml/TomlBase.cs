@@ -1,10 +1,5 @@
 ﻿using Core.Model.Exceptions;
-using Core.Model.Pressure;
 using Core.Model.Reports;
-using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Timers;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Serialization;
@@ -28,7 +23,7 @@ namespace Calibration.IO.toml
             {
                 time = (TomlDateTime)identificationBlock["timestamp"];
             }
-            catch 
+            catch
             { }
 
             return new Identification(

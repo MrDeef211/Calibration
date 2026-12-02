@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Core.Model.Exceptions
+﻿namespace Core.Model.Exceptions
 {
     public class FileErrorException : Exception
     {

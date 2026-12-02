@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace Core.Model.Reports
+﻿namespace Core.Model.Reports
 {
     public class Identification
     {
@@ -11,7 +7,7 @@ namespace Core.Model.Reports
         public string SerialNumber { get; init; }
         public string SoftwareVersion { get; init; }
         public string StandId { get; init; }
-        public string User {  get; init; }
+        public string User { get; init; }
 
         public Identification(
             DateTimeOffset? timeStamp,
@@ -20,7 +16,7 @@ namespace Core.Model.Reports
             string softwareVersion,
             string standId,
             string user)
-        {            
+        {
             TimeStamp = timeStamp ?? DateTimeOffset.Now;
             Model = model;
             SerialNumber = serialNumber;
