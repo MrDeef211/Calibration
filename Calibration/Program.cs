@@ -1,9 +1,10 @@
 ﻿using Calibration.IO.toml;
 using Core;
+using Core.Model.Data;
+using Core.Model.Data.Pressure;
+using Core.Model.Data.Temperature;
 using Core.Model.Exceptions;
-using Core.Model.Pressure;
 using Core.Model.Reports;
-using Core.Model.Temperature;
 using Tomlyn;
 using Tomlyn.Model;
 
@@ -173,7 +174,8 @@ internal class Program
             if (pressureData == null)
                 return;
             PressureCalibrationResult result = Calibrator.CalibratePressure(pressureData);
-            Pressure.Write(id, pressureData, result, outputFile);
+            Recommendations recommendations = new Recommendations(pressureData, result);
+            Pressure.Write(id, pressureData, result, recommendations, outputFile);
         }
         catch (Exception ex)
         {

@@ -1,6 +1,6 @@
 ﻿using Core.Model.Reports;
 
-namespace Core.Model.Pressure
+namespace Core.Model.Data.Pressure
 {
     public class PressureCalibrationResult
     {

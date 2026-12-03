@@ -1,5 +1,6 @@
-﻿using Core.Model.Exceptions;
-using Core.Model.Reports;
+﻿using Core.Model.Data;
+using Core.Model.Exceptions;
+using System.Collections;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Serialization;
@@ -74,43 +75,124 @@ namespace Calibration.IO.toml
                 );
         }
 
-        internal static ArraySyntax CreateArray<T>(T[] values) where T : notnull
+        internal static ArraySyntax CreateArray<T>(T[] values, bool multiline = false) where T : notnull
+            => CreateArrayFromEnumerable(values, multiline);
+
+        internal static ArraySyntax CreateArrayFromEnumerable(IEnumerable values, bool multiline = false)
         {
+            var list = values.Cast<object?>().Where(x => x is not null).ToList();
+
             var array = new ArraySyntax
             {
-                OpenBracket = new SyntaxToken(TokenKind.OpenBracket, "["),
+                OpenBracket = multiline
+                    ? new SyntaxToken(TokenKind.OpenBracket, "[") { TrailingTrivia = [new(TokenKind.NewLine, "\n")] }
+                    : new SyntaxToken(TokenKind.OpenBracket, "["),
                 CloseBracket = new SyntaxToken(TokenKind.CloseBracket, "]")
             };
 
-            for (int i = 0; i < values.Length; i++)
+            for (int i = 0; i < list.Count; i++)
             {
-                ValueSyntax valueSyntax = values[i] switch
+                ValueSyntax valueSyntax = ToValueSyntax(list[i]!, multilineArray: false);
+
+                if (multiline)
                 {
-                    double d => new FloatValueSyntax(d),
-                    int i2 => new IntegerValueSyntax(i2),
-                    long l => new IntegerValueSyntax(l),
-                    string s => new StringValueSyntax(s),
-                    bool b => new BooleanValueSyntax(b),
-                    _ => throw new NotSupportedException($"Тип {typeof(T)} не поддерживается")
-                };
+                    valueSyntax.LeadingTrivia = [new(TokenKind.Whitespaces, "    ")];
+                }
 
                 var item = new ArrayItemSyntax { Value = valueSyntax };
 
-                if (i < values.Length - 1)
+                if (i < list.Count - 1)
                 {
                     item.Comma = new SyntaxToken(TokenKind.Comma, ",")
                     {
-                        TrailingTrivia =
-                        [
-                            new(TokenKind.Whitespaces, " ")
-                        ]
+                        TrailingTrivia = multiline
+                            ? [new(TokenKind.NewLine, "\n")]
+                            : [new(TokenKind.Whitespaces, " ")]
                     };
+                }
+                else if (multiline)
+                {
+                    valueSyntax.TrailingTrivia = [new(TokenKind.NewLine, "\n")];
                 }
 
                 array.Items.Add(item);
             }
 
             return array;
+        }
+
+        internal static InlineTableSyntax CreateInlineTable(IDictionary<string, object?> dict)
+        {
+            var inlineTable = new InlineTableSyntax
+            {
+                OpenBrace = new SyntaxToken(TokenKind.OpenBrace, "{")
+                {
+                    TrailingTrivia = [new(TokenKind.Whitespaces, " ")]
+                },
+                CloseBrace = new SyntaxToken(TokenKind.CloseBrace, "}")
+                {
+                    LeadingTrivia = [new(TokenKind.Whitespaces, " ")]
+                }
+            };
+
+            var entries = dict.Where(kv => kv.Value is not null).ToList();
+
+            for (int i = 0; i < entries.Count; i++)
+            {
+                var (key, val) = entries[i];
+
+                var keySyntax = new KeySyntax(key)
+                {
+                    TrailingTrivia = [new(TokenKind.Whitespaces, " ")]
+                };
+
+                var equalToken = new SyntaxToken(TokenKind.Equal, "=")
+                {
+                    TrailingTrivia = [new(TokenKind.Whitespaces, " ")]
+                };
+
+                var valueSyntax = ToValueSyntax(val!, multilineArray: false);
+                var kvSyntax = new KeyValueSyntax
+                {
+                    Key = keySyntax,
+                    EqualToken = equalToken,
+                    Value = valueSyntax
+                };
+
+                var item = new InlineTableItemSyntax { KeyValue = kvSyntax };
+
+                if (i < entries.Count - 1)
+                {
+                    item.Comma = new SyntaxToken(TokenKind.Comma, ",")
+                    {
+                        TrailingTrivia = [new(TokenKind.Whitespaces, " ")]
+                    };
+                }
+
+                inlineTable.Items.Add(item);
+            }
+
+            return inlineTable;
+        }
+
+        internal static ValueSyntax ToValueSyntax(object value, bool multilineArray = false)
+        {
+            return value switch
+            {
+                ValueSyntax syntax => syntax,
+                double d => new FloatValueSyntax(d),
+                float f => new FloatValueSyntax(f),
+                int i => new IntegerValueSyntax(i),
+                long l => new IntegerValueSyntax(l),
+                string s => new StringValueSyntax(s),
+                bool b => new BooleanValueSyntax(b),
+
+                IDictionary<string, object?> dict => CreateInlineTable(dict),
+
+                IEnumerable enumerable => CreateArrayFromEnumerable(enumerable, multilineArray),
+
+                _ => throw new NotSupportedException($"Тип {value.GetType()} не поддерживается")
+            };
         }
 
         internal static string FormatStatus(bool ok) => ok ? "✅️ - PASS" : "❌️ - FAIL";

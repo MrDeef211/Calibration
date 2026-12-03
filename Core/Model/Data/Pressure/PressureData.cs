@@ -1,4 +1,4 @@
-﻿namespace Core.Model.Pressure
+﻿namespace Core.Model.Data.Pressure
 {
     public class PressureData
     {
@@ -19,6 +19,11 @@
         public double LimitMaxRelativeError { get; init; }
         public double LimitStandardError { get; init; }
         public double LimitStandardRelativeError { get; init; }
+        public IEnumerable<double> Calibration_P_Adc => CalibrationIndexes.Select(index => P_Adc[index]);
+        public IEnumerable<double> Calibration_T_Adc => CalibrationIndexes.Select(index => T_Adc[index]);
+        public IEnumerable<double> Calibration_P_Values => CalibrationIndexes.Select(index => P_Values[index]);
+        public int CalibrationCount => CalibrationIndexes.Length;
+        public int TestCount => P_Values.Length;
 
         public PressureData(
             bool normalize,

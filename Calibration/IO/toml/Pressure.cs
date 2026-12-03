@@ -1,5 +1,7 @@
-﻿using Core.Model.Exceptions;
-using Core.Model.Pressure;
+﻿using Core.Model;
+using Core.Model.Data;
+using Core.Model.Data.Pressure;
+using Core.Model.Exceptions;
 using Core.Model.Reports;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -213,7 +215,7 @@ namespace Calibration.IO.toml
             Console.WriteLine(header + tomlText);
         }
 
-        public static void Write(Identification id, PressureData data, PressureCalibrationResult result, string path)
+        public static void Write(Identification id, PressureData data, PressureCalibrationResult result, Recommendations recommendations, string path)
         {
             var doc = new DocumentSyntax();
 
@@ -292,6 +294,54 @@ namespace Calibration.IO.toml
             AddKeyValue(mathTable, "condition_number", new FloatValueSyntax(result.FitReport.ConditionNumber), "Число обусловленности");
             AddKeyValue(mathTable, "matrix_rank", new IntegerValueSyntax(result.FitReport.Rank), "Ранг матрицы");
             doc.Tables.Add(mathTable);
+
+            //[recommendations]
+            var gaps = recommendations.CoverageGaps.Select(gap => new Dictionary<string, object?>
+            {
+                ["from"] = gap.From,
+                ["to"] = gap.To,
+                ["share_percent"] = gap.SharePercent,
+                ["add_points"] = (long)gap.AddPoints
+            });
+
+            var edges = recommendations.CoverageEdges.Select(edge => new Dictionary<string, object?>
+            {
+                ["side"] = edge.Side,
+                ["from"] = edge.From,
+                ["to"] = edge.To,
+                ["share_percent"] = edge.SharePercent
+            });            
+
+            var degreeTable = recommendations.DegreeTable.Select(probe => new Dictionary<string, object?>
+            {
+                ["P_pow"] = (long)probe.Ppow,
+                ["T_pow"] = (long)probe.Tpow,
+                ["calibration_error"] = probe.CalibrationError,
+                ["control_error"] = probe.ControlError,
+                ["recommended"] = probe.Ppow == recommendations.PpowAdvised
+                      && probe.Tpow == recommendations.TpowAdvised
+                      && recommendations.DegreesAssessed
+            });
+
+            var recommendationsTable = new TableSyntax("recommendations");
+            recommendationsTable.AddLeadingTriviaNewLine();
+            AddKeyValue(recommendationsTable, "points_advice", new StringValueSyntax(recommendations.PointsAdvice), "Рекомендация по точкам");
+            AddKeyValue(recommendationsTable, "degree_advice", new StringValueSyntax(recommendations.DegreeAdvice), "Рекомендация по степеням");
+            AddKeyValue(recommendationsTable, "calibration_points", new IntegerValueSyntax(recommendations.CalibrationPointCount), "Калибровочных точек");
+            AddKeyValue(recommendationsTable, "test_points", new IntegerValueSyntax(recommendations.ControlPointCount), "Тестовых точек");
+            AddKeyValue(recommendationsTable, "temperature_levels", new IntegerValueSyntax(recommendations.TemperatureLevels), "Температурных уровней");
+            AddKeyValue(recommendationsTable, "coverage_gaps", gaps.Any()
+                ? ToValueSyntax(gaps, multilineArray: true) : new StringValueSyntax("Отсутствуют"), "Разрывы в покрытии по температуре");
+            AddKeyValue(recommendationsTable, "coverage_edges", gaps.Any() 
+                ? ToValueSyntax(edges, multilineArray: true) : new StringValueSyntax("Отсутствуют"), "Непокрытые края диапазона");
+            AddKeyValue(recommendationsTable, "Ppow_current", new IntegerValueSyntax(recommendations.PpowCurrent), "Текущая степень по давлению");
+            AddKeyValue(recommendationsTable, "Tpow_current", new IntegerValueSyntax(recommendations.TpowCurrent), "Текущая степень по температуре");
+            AddKeyValue(recommendationsTable, "Ppow_advised", new IntegerValueSyntax(recommendations.PpowAdvised), "Рекомендуемая степень по давлению");
+            AddKeyValue(recommendationsTable, "Tpow_advised", new IntegerValueSyntax(recommendations.TpowAdvised), "Рекомендуемая степень по температуре");
+            AddKeyValue(recommendationsTable, "error_current", new FloatValueSyntax(recommendations.ErrorCurrent), "Ошибка на контроле при текущих степенях");
+            AddKeyValue(recommendationsTable, "error_advised", new FloatValueSyntax(recommendations.ErrorAdvised), "Ошибка на контроле при рекомендуемых степенях");
+            AddKeyValue(recommendationsTable, "degree_table", ToValueSyntax(degreeTable, multilineArray: true), "Проверенные варианты степеней");
+            doc.Tables.Add(recommendationsTable);
 
             // [polynomial]
             var polyTable = new TableSyntax("polynomial");

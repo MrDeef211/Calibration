@@ -1,6 +1,6 @@
 ﻿using Core.Model.Reports;
 
-namespace Core.Model.Temperature
+namespace Core.Model.Data.Temperature
 {
     public class TemperatureCalibrationResult
     {

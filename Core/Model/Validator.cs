@@ -1,7 +1,8 @@
-﻿using Core.Model.Pressure;
-using Core.Model.Temperature;
+﻿using Core.Model.Data.Pressure;
+using Core.Model.Data.Temperature;
+using Core.Model.Reports;
 
-namespace Core.Model.Reports
+namespace Core.Model
 {
     public static class PressureValidator
     {

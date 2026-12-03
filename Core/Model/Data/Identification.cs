@@ -1,4 +1,4 @@
-﻿namespace Core.Model.Reports
+﻿namespace Core.Model.Data
 {
     public class Identification
     {
