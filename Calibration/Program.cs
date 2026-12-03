@@ -12,10 +12,11 @@ internal class Program
     private enum CalibrateType
     {
         Pressure,
-        Temperature
+        Temperature,
+        Unknown
     }
 
-    private sealed record RunOptions(CalibrateType? Type, string InputFile, string BaseOutputFile);
+    private sealed record RunOptions(bool Help, CalibrateType? Type, string? InputFile, string? BaseOutputFile);
 
     private const string DefaultInputFile = "Data.toml";
     private const string DefaultOutputSuffix = " Report.toml";
@@ -36,6 +37,24 @@ internal class Program
 
         if (options is null)
             return;
+
+        if (options.Help)
+        {
+            IOBase.PrintHelp();
+            return;
+        }
+
+        if (options.Type == CalibrateType.Unknown)
+        {
+            IOBase.RecommendHelp();
+            return;
+        }
+
+        if (options.InputFile is null || options.BaseOutputFile is null)
+        {
+            Console.WriteLine("Внутренняя ошибка: Имена файлов не могут быть равны null");
+            return;
+        }
 
         bool runAll = options.Type is null;
 
@@ -62,7 +81,7 @@ internal class Program
     {
         if (args.Length == 0)
         {
-            return new RunOptions(null, DefaultInputFile, BuildDefaultOutputName(DefaultInputFile));
+            return new RunOptions(false, null, DefaultInputFile, BuildDefaultOutputName(DefaultInputFile));
         }
 
         string firstArg = args[0];
@@ -77,18 +96,29 @@ internal class Program
                 ? args[1]
                 : BuildDefaultOutputName(firstArg);
 
-            return new RunOptions(detectedType, firstArg, outputFile);
+            return new RunOptions(false, detectedType, firstArg, outputFile);
         }
+
+        bool help = firstArg.ToLowerInvariant() switch
+        {
+            "-h" or "-help" or "\\?" or "-?" or "?" => true,
+            _ => false,
+        };
+
+        if (help && args.Length == 1)
+            return new RunOptions(true, null, null, null);
+        else if (help && args.Length > 1)
+            return null;
 
         CalibrateType? flagType = firstArg.ToLowerInvariant() switch
         {
             "--temperature" or "-temp" or "-t" => CalibrateType.Temperature,
             "--pressure" or "-press" or "-p" => CalibrateType.Pressure,
-            _ => null
+            _ => CalibrateType.Unknown
         };
 
         if (flagType is null)
-            return null;
+            return new RunOptions(false, flagType, null, null);
 
         string inputFile = args.Length > 1 && HasValidExtension(args[1])
             ? args[1]
@@ -98,7 +128,7 @@ internal class Program
             ? args[2]
             : BuildDefaultOutputName(inputFile);
 
-        return new RunOptions(flagType, inputFile, flagOutputFile);
+        return new RunOptions(false, flagType, inputFile, flagOutputFile);
     }
 
     private static CalibrateType? DetectTypeFromFile(string filePath)
@@ -138,7 +168,7 @@ internal class Program
 
         try
         {
-            id = TomlBase.ReadId(inputFile);
+            id = IOBase.ReadId(inputFile);
             pressureData = Pressure.ReadFile(inputFile);
             if (pressureData == null)
                 return;
@@ -158,7 +188,7 @@ internal class Program
 
         try
         {
-            id = TomlBase.ReadId(inputFile);
+            id = IOBase.ReadId(inputFile);
             temperatureData = Temperature.ReadFile(inputFile);
             if (temperatureData == null)
                 return;

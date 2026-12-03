@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Syntax;
-using static Calibration.IO.toml.TomlBase;
+using static Calibration.IO.toml.IOBase;
 
 namespace Calibration.IO.toml
 {

@@ -7,8 +7,46 @@ using Tomlyn.Syntax;
 
 namespace Calibration.IO.toml
 {
-    public static class TomlBase
+    public static class IOBase
     {
+        public static void PrintHelp()
+        {
+            string? appName = Path.GetFileName(Environment.ProcessPath);
+            Console.WriteLine($"""
+                Команды:
+                -h, -help, -? или \? - Помощь
+                -p, -press или --pressure - Калибровка давления
+                -t, -temp или --temperature - Калибровка температуры 
+
+                Форматы файлов:
+                .toml
+                .txt (с форматированием данных в виде Toml)
+
+                Ввод:
+                {appName} [-флаг] [входной.toml] [выходной.toml]
+
+                Флаг не обязателен, если его нет тип калибровки берётся из файла
+                Если флаг -h, -help, -? или \?, то других параметров быть не должно
+
+                Имя входного файла не обязательно, если его нет берётся имя по умолчанию (Data.toml)
+                Имя выходного файла не обязательно, если его нет берётся: "имя_входного Report"
+
+                Важно! Имя входного не может быть пропущено: первый параметр имени файла считается входным
+
+                Примеры ввода:
+                {appName} -h (помощь)
+                {appName} -p (запуск калибровки давления с файлами по умолчанию)
+                {appName} -t imput.toml (запуск калибровки температуры с указанным входным файлом)
+                {appName} -t imput.toml output.toml (запуск калибровки температуры с указанными файлами)
+                {appName} imput.toml output.toml (запуск калибровки с указанными файлами, тип калибровки берётся из файла)
+                """);
+        }
+
+        public static void RecommendHelp()
+        {
+            Console.WriteLine("Не распознанная команда. Введите -help для списка доступных команд.");
+        }
+
         public static Identification ReadId(string path)
         {
             var text = File.ReadAllText(path);
