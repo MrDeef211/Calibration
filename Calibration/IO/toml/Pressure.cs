@@ -312,7 +312,7 @@ namespace Calibration.IO.toml
                 ["from"] = edge.From,
                 ["to"] = edge.To,
                 ["share_percent"] = edge.SharePercent
-            });            
+            });
 
             var degreeTable = recommendations.DegreeTable.Select(probe => new Dictionary<string, object?>
             {
@@ -334,7 +334,7 @@ namespace Calibration.IO.toml
             AddKeyValue(recommendationsTable, "temperature_levels", new IntegerValueSyntax(recommendations.TemperatureLevels), "Температурных уровней");
             AddKeyValue(recommendationsTable, "coverage_gaps", gaps.Any()
                 ? ToValueSyntax(gaps, multilineArray: true) : new StringValueSyntax("Отсутствуют"), "Разрывы в покрытии по температуре");
-            AddKeyValue(recommendationsTable, "coverage_edges", gaps.Any() 
+            AddKeyValue(recommendationsTable, "coverage_edges", gaps.Any()
                 ? ToValueSyntax(edges, multilineArray: true) : new StringValueSyntax("Отсутствуют"), "Непокрытые края диапазона");
             AddKeyValue(recommendationsTable, "Ppow_current", new IntegerValueSyntax(recommendations.PpowCurrent), "Текущая степень по давлению");
             AddKeyValue(recommendationsTable, "Tpow_current", new IntegerValueSyntax(recommendations.TpowCurrent), "Текущая степень по температуре");

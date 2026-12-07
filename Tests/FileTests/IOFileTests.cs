@@ -1,14 +1,8 @@
-﻿using System.Reflection;
-using Calibration.IO.toml;
+﻿using Calibration.IO.toml;
 using Core;
-using Core.Model;
 using Core.Model.Data;
-using Core.Model.Data.Pressure;
-using Core.Model.Data.Temperature;
 using Core.Model.Reports;
-using Tomlyn;
-using Tomlyn.Model;
-using Xunit;
+using System.Reflection;
 
 namespace Tests.FileTests
 {

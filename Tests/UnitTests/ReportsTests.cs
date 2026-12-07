@@ -4,11 +4,6 @@ using Core.Model.Data.Pressure;
 using Core.Model.Data.Temperature;
 using Core.Model.Exceptions;
 using Core.Model.Reports;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Diagnostics.Metrics;
-using System.Text;
 
 namespace Tests.UnitTests
 {
@@ -335,7 +330,7 @@ namespace Tests.UnitTests
                 { -2.0 }
             };
 
-            var result = new PressureMonotonicityReport(poly, null, null,  100, 100);
+            var result = new PressureMonotonicityReport(poly, null, null, 100, 100);
 
             Assert.Equal(MonotonicityVerdict.Violated, result.Verdict);
             Assert.True(result.ViolationsCount > 0);
@@ -353,7 +348,7 @@ namespace Tests.UnitTests
                 { -247.5 }
             };
 
-            var result = new PressureMonotonicityReport(poly, null, null,  100, 100);
+            var result = new PressureMonotonicityReport(poly, null, null, 100, 100);
 
             Assert.Equal(MonotonicityVerdict.WeakMargin, result.Verdict);
             Assert.Equal(0, result.ViolationsCount);
@@ -449,7 +444,7 @@ namespace Tests.UnitTests
         [Fact]
         public void RejectsNoCoefficients()
         {
-            var poly = new double[0,0];
+            var poly = new double[0, 0];
 
             var result = new PressureMonotonicityReport(poly);
 
@@ -583,7 +578,7 @@ namespace Tests.UnitTests
             Assert.Equal(0, result.Sign);
             Assert.Equal(0, result.MinAbsG);
         }
-    }    
+    }
 
     public class PressureValidatorTests
     {
@@ -597,7 +592,8 @@ namespace Tests.UnitTests
                 { -247.5 }
             };
 
-            var data = new PressureData() { 
+            var data = new PressureData()
+            {
                 Normalize = true,
                 LimitMaxError = 1.0,
                 LimitStandardError = 1.0,

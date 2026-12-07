@@ -77,7 +77,7 @@ namespace Calibration.IO.toml
                 (string)identificationBlock["software_version"],
                 (string)identificationBlock["stand_id"],
                 (string)identificationBlock["user"]
-                );
+            );
         }
 
         internal static ArraySyntax CreateArray<T>(T[] values, bool multiline = false) where T : notnull
