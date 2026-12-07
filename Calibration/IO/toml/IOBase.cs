@@ -24,7 +24,7 @@ namespace Calibration.IO.toml
 
                 Форматы файлов:
                 .toml
-                .txt (с форматированием данных в виде Toml)
+                .txt или .calib (с форматированием данных в виде Toml)
 
                 Ввод:
                 {appName} [-флаг] [входной.toml] [выходной.toml]

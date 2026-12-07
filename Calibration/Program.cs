@@ -236,5 +236,6 @@ internal class Program
     private static bool HasValidExtension(string? fileName) =>
         !string.IsNullOrWhiteSpace(fileName) &&
         (fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ||
-         fileName.EndsWith(".toml", StringComparison.OrdinalIgnoreCase));
+         fileName.EndsWith(".toml", StringComparison.OrdinalIgnoreCase) ||
+        fileName.EndsWith(".calib", StringComparison.OrdinalIgnoreCase));
 }
