@@ -48,6 +48,7 @@ namespace Tests.FileTests
             range_t = [0.0, 100.0]
             adc_range_p = [0.0, 160.0]
             adc_range_t = [2700.0, 3900.0]
+            check_grid = [100, 100]
             max_error_limit = 1.0
             rms_error_limit = 1.0
             max_error_pct_limit = 0.1
@@ -83,6 +84,7 @@ namespace Tests.FileTests
             polynomial_degree_t = 2
             range_t = [0.0, 100.0]
             adc_range_t = [2700.0, 3900.0]
+            check_count = 100
             max_error_limit = 1.0
             rms_error_limit = 1.0
             max_error_pct_limit = 0.1
@@ -167,6 +169,7 @@ namespace Tests.FileTests
                 range_t = [0.0, 100.0]
                 adc_range_p = [0.0, 160.0]
                 adc_range_t = [2700.0, 3900.0]
+                check_grid = [100, 100]
                 max_error_limit = 1.0
                 rms_error_limit = 1.0
                 max_error_pct_limit = 0.1
