@@ -447,6 +447,22 @@ public static class MathTool
             weights[i] = 1.0 / variance;
         }
         return weights;
+    }    
+
+    private static double CalculateRss(double[] x, double[] y, int pow)
+    {
+        int n = x.Length;
+        var X = Matrix<double>.Build.Dense(n, pow + 1);
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j <= pow; j++)
+                X[i, j] = Math.Pow(x[i], j);
+
+        var Y = Vector<double>.Build.Dense(y);
+        var Xt = X.Transpose();
+        var beta = (Xt * X).Solve(Xt * Y);
+
+        var residuals = X * beta - Y;
+        return residuals.DotProduct(residuals);
     }
 
     public static Matrix<double> BuildDesignMatrix(
@@ -478,22 +494,6 @@ public static class MathTool
                     H[k, j * (p_pow + 1) + i] = upow[i] * vpow[j];
         }
         return H;
-    }
-
-    private static double CalculateRss(double[] x, double[] y, int pow)
-    {
-        int n = x.Length;
-        var X = Matrix<double>.Build.Dense(n, pow + 1);
-        for (int i = 0; i < n; i++)
-            for (int j = 0; j <= pow; j++)
-                X[i, j] = Math.Pow(x[i], j);
-
-        var Y = Vector<double>.Build.Dense(y);
-        var Xt = X.Transpose();
-        var beta = (Xt * X).Solve(Xt * Y);
-
-        var residuals = X * beta - Y;
-        return residuals.DotProduct(residuals);
     }
 
     private static Vector<double> BuildTargetVector(double[] p_ref)

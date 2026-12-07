@@ -267,7 +267,7 @@ namespace Calibration.IO.toml
             AddKeyValue(calibTable, "max_error", new FloatValueSyntax(result.Errors.CalibrationMaxError), "Максимальная погрешность");
             AddKeyValue(calibTable, "rms_error", new FloatValueSyntax(result.Errors.CalibrationStandardError), "СКО");
             AddKeyValue(calibTable, "max_error_pct", new FloatValueSyntax(result.Errors.CalibrationMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
-            AddKeyValue(calibTable, "rms_error_pct", new FloatValueSyntax(result.Errors.CalibrationRelativeStandardError * 100), "приведённое СКО, %");
+            AddKeyValue(calibTable, "rms_error_pct", new FloatValueSyntax(result.Errors.CalibrationStandardRelativeError * 100), "приведённое СКО, %");
             doc.Tables.Add(calibTable);
 
             // [metrology_test_result]

@@ -1,4 +1,6 @@
 ﻿using Core.Model.Reports;
+using System.Runtime.Intrinsics.Arm;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Core.Model.Data.Pressure
 {
@@ -43,6 +45,19 @@ namespace Core.Model.Data.Pressure
             FitReport = fitReport;
             MonotonicityReport = monotonicityReport;
             Errors = errors;
+        }
+
+        public PressureCalibrationResult()
+        {
+            Coefficients = new double[0,0];
+            P = [];
+            DP = [];
+            EP = [];
+            PNormalizer = new(0,1);
+            TNormalizer = new(0,1);
+            FitReport = new();
+            MonotonicityReport = new();
+            Errors = new();
         }
     }
 }

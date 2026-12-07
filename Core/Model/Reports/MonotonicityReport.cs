@@ -24,6 +24,7 @@ namespace Core.Model.Reports
 
         public TemperatureMonotonicityReport(
         double[] A,
+        double[]? t_range = null,
         int nt = 100,
         int expectedSign = 0,
         double delta = double.NaN,
@@ -32,6 +33,13 @@ namespace Core.Model.Reports
             ArgumentNullException.ThrowIfNull(A);
             if (nt < 2)
                 throw new DataErrorException("Размерность сетки не может быть меньше 2");
+
+            t_range ??= [-1, 1];
+
+            if (t_range.Length != 2)
+                throw new ArgumentException("Массив range должен содержать ровно 2 элемента.", nameof(t_range));
+            if (t_range[0] >= t_range[1])
+                throw new ArgumentException("Нижняя граница должна быть меньше верхней.", nameof(t_range));
 
             int n = A.Length - 1;
 
@@ -50,7 +58,7 @@ namespace Core.Model.Reports
                 return;
             }
 
-            double tStep = 2.0 / (nt - 1);
+            double tStep = (t_range[1] - t_range[0]) / (nt - 1);
 
             double minAbsG = double.PositiveInfinity;
             double sumAbsG = 0.0;
@@ -63,8 +71,8 @@ namespace Core.Model.Reports
 
             for (int it = 0; it < nt; it++)
             {
-                double t = -1.0 + it * tStep;
-                if (it == nt - 1) t = 1.0;
+                double t = t_range[0] + it * tStep;
+                if (it == nt - 1) t = t_range[1];
 
                 double g = n * A[n];
                 for (int i = n - 1; i >= 1; i--)
@@ -136,6 +144,8 @@ namespace Core.Model.Reports
 
         public PressureMonotonicityReport(
             double[,] A,
+            double[]? u_range = null,
+            double[]? v_range = null,
             int nu = 100,
             int nv = 100,
             int expectedSign = 0,
@@ -144,6 +154,19 @@ namespace Core.Model.Reports
         {
             if (nv < 2 || nu < 2)
                 throw new DataErrorException("Размерность сетки не может быть меньше 2");
+
+            u_range ??= [-1, 1];
+            v_range ??= [-1, 1];
+
+            if (u_range.Length != 2)
+                throw new ArgumentException("Массив range должен содержать ровно 2 элемента.", nameof(u_range));
+            if (u_range[0] >= u_range[1])
+                throw new ArgumentException("Нижняя граница должна быть меньше верхней.", nameof(u_range));
+
+            if (v_range.Length != 2)
+                throw new ArgumentException("Массив range должен содержать ровно 2 элемента.", nameof(v_range));
+            if (v_range[0] >= v_range[1])
+                throw new ArgumentException("Нижняя граница должна быть меньше верхней.", nameof(v_range));
 
             int n = A.GetLength(0) - 1;
             int m = A.GetLength(1) - 1;
@@ -157,10 +180,11 @@ namespace Core.Model.Reports
                 Nu = nu;
                 Nv = nv;
                 ViolationsCount = nu * nv;
+                return;
             }
 
-            double uStep = 2.0 / (nu - 1);
-            double vStep = 2.0 / (nv - 1);
+            double uStep = (u_range[1] - u_range[0]) / (nu - 1);
+            double vStep = (v_range[1] - v_range[0]) / (nv - 1);
 
             double minAbsG = double.PositiveInfinity;
             double sumAbsG = 0.0;
@@ -174,8 +198,8 @@ namespace Core.Model.Reports
             Span<double> c = stackalloc double[n + 1];
             for (int iv = 0; iv < nv; iv++)
             {
-                double v = -1.0 + iv * vStep;
-                if (iv == nv - 1) v = 1.0;
+                double v = v_range[0] + iv * vStep;
+                if (iv == nv - 1) v = v_range[1];
 
                 for (int i = 0; i <= n; i++)
                 {
@@ -187,8 +211,8 @@ namespace Core.Model.Reports
 
                 for (int iu = 0; iu < nu; iu++)
                 {
-                    double u = -1.0 + iu * uStep;
-                    if (iu == nu - 1) u = 1.0;
+                    double u = u_range[0] + iu * uStep;
+                    if (iu == nu - 1) u = u_range[1];
 
                     double g = n * c[n];
                     for (int i = n - 1; i >= 1; i--)
@@ -245,6 +269,23 @@ namespace Core.Model.Reports
             UAtFirstViolation = uFirstViol;
             VAtFirstViolation = vFirstViol;
             Coefficients = A;
+        }
+
+        public PressureMonotonicityReport()
+        {
+            Verdict = MonotonicityVerdict.Ok;
+            Sign = 0;
+            MinAbsG = 0;
+            UAtMin = 0;
+            VAtMin = 0;
+            Delta = 0;
+            MeanAbsG = 0;
+            Nu = 1;
+            Nv = 1;
+            ViolationsCount = 0;
+            UAtFirstViolation = 0;
+            VAtFirstViolation = 0;
+            Coefficients = new double[0,0];
         }
     }
 }

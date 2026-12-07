@@ -25,5 +25,13 @@ namespace Core.Model.Reports
             CalibrationPoints = calibration_p_adc.Length;
             Coefficients = coeffs.GetLength(0) * coeffs.GetLength(1);
         }
+
+        public FitReport()
+        {
+            ConditionNumber = 0;
+            Rank = 0;
+            CalibrationPoints = 0;
+            Coefficients = 0;
+        }
     }
 }

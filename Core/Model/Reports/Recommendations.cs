@@ -54,7 +54,7 @@ namespace Core.Model.Reports
         /// <summary>Строит рекомендации по данным калибровки и результату расчёта.</summary>
         /// <param name="data">Исходные данные.</param>
         /// <param name="result">Результат калибровки.</param>
-        public Recommendations Create(PressureData data, PressureCalibrationResult result)
+        public static Recommendations Create(PressureData data, PressureCalibrationResult result)
         {
             ArgumentNullException.ThrowIfNull(data);
             ArgumentNullException.ThrowIfNull(result);
@@ -73,7 +73,7 @@ namespace Core.Model.Reports
             return new()
             {
                 CalibrationPointCount = data.CalibrationIndexes.Length,
-                ControlPointCount = data.P_Values.Length,
+                ControlPointCount = data.TestCount,
                 TemperatureLevels = levels,
                 CoverageGaps = gaps,
                 CoverageEdges = edges,
@@ -120,7 +120,7 @@ namespace Core.Model.Reports
                     double from = levels[i - 1];
                     double to = levels[i];
                     double share = (to - from) / covered;
-                    if (share < SignificantGapShare) continue;
+                    if (share <= SignificantGapShare) continue;
 
                     int add = Math.Max(1, (int)Math.Ceiling(share * 4));
                     gaps.Add(new CoverageGap(from, to, share * 100.0, add));
@@ -163,7 +163,7 @@ namespace Core.Model.Reports
             var table = new List<DegreeProbe>();
             double errorCurrent = result.Errors.TestMaxError;
 
-            if (data.P_Values.Length == 0)
+            if (data.CalibrationIndexes.Length == 0)
             {
                 return new DegreeAnalysis(
                     data.P_Pow, data.T_Pow, errorCurrent, errorCurrent, false, table);

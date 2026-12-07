@@ -15,7 +15,7 @@ namespace Core.Model
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
             if (result.Errors.CalibrationMaxRelativeError * 100 > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
-            if (result.Errors.CalibrationRelativeStandardError * 100 > data.LimitStandardRelativeError)
+            if (result.Errors.CalibrationStandardRelativeError * 100 > data.LimitStandardRelativeError)
                 errorsList.Add("Среднеквадратичная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)
@@ -77,7 +77,7 @@ namespace Core.Model
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
             if (result.Errors.CalibrationMaxRelativeError * 100 > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
-            if (result.Errors.CalibrationRelativeStandardError * 100 > data.LimitStandardRelativeError)
+            if (result.Errors.CalibrationStandardRelativeError * 100 > data.LimitStandardRelativeError)
                 errorsList.Add("Среднеквадратичная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)

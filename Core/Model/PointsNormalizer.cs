@@ -19,7 +19,7 @@ public class PointsNormalizer
 
     public PointsNormalizer(double min, double max, double tolerance = 0)
     {
-        if (max <= min)
+        if (max <= min || !double.IsFinite(max) || !double.IsFinite(min))
             throw new ArgumentException($"max ({max}) должен быть больше min ({min})");
         Max = max;
         Min = min;

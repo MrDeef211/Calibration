@@ -174,7 +174,7 @@ internal class Program
             if (pressureData == null)
                 return;
             PressureCalibrationResult result = Calibrator.CalibratePressure(pressureData);
-            Recommendations recommendations = new Recommendations(pressureData, result);
+            Recommendations recommendations = Recommendations.Create(pressureData, result);
             Pressure.Write(id, pressureData, result, recommendations, outputFile);
         }
         catch (Exception ex)

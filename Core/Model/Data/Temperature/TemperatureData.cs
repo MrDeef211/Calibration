@@ -2,7 +2,7 @@
 {
     public class TemperatureData
     {
-        public bool Normalize { get; set; }
+        public bool Normalize { get; init; }
         public int T_Pow { get; init; }
         public int[] CalibrationIndexes { get; init; }
         public string Unit_t { get; init; }
@@ -45,6 +45,22 @@
             LimitMaxRelativeError = limitMaxRelativeError;
             LimitStandardError = limitStandardError;
             LimitStandardRelativeError = limitStandardRelativeError;
+        }
+
+        public TemperatureData()
+        {
+            Normalize = false;
+            T_Pow = 0;
+            CalibrationIndexes = [];
+            Unit_t = "";
+            T_Adc = [];
+            T_Values = [];
+            Range_t = [];
+            Adc_Range_t = [];
+            LimitMaxError = 0;
+            LimitMaxRelativeError = 0;
+            LimitStandardError = 0;
+            LimitStandardRelativeError = 0;
         }
     }
 }

@@ -2,7 +2,7 @@
 {
     public class PressureData
     {
-        public bool Normalize { get; set; }
+        public bool Normalize { get; init; }
         public int P_Pow { get; init; }
         public int T_Pow { get; init; }
         public int[] CalibrationIndexes { get; init; }
@@ -61,6 +61,27 @@
             LimitMaxRelativeError = limitMaxRelativeError;
             LimitStandardError = limitStandardError;
             LimitStandardRelativeError = limitStandardRelativeError;
+        }
+
+        public PressureData()
+        {
+            Normalize = false;
+            P_Pow = 0;
+            T_Pow = 0;
+            CalibrationIndexes = [];
+            Unit_p = "";
+            Unit_t = "";
+            P_Adc = [];
+            T_Adc = [];
+            P_Values = [];
+            Adc_Range_p = [];
+            Adc_Range_t = [];
+            Range_p = [];
+            Range_t = [];
+            LimitMaxError = 0;
+            LimitMaxRelativeError = 0;
+            LimitStandardError = 0;
+            LimitStandardRelativeError = 0;
         }
     }
 }
