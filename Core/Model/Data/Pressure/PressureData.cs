@@ -5,17 +5,99 @@
         public bool Normalize { get; init; }
         public int P_Pow { get; init; }
         public int T_Pow { get; init; }
-        public int[] CalibrationIndexes { get; init; }
+        public int[] CalibrationIndexes
+        {
+            get;
+            init
+            {
+                if (value.Length < 1)
+                    throw new ArgumentException("Массив CalibrationIndexes должен содержать не менее 1 элемента.", nameof(CalibrationIndexes));
+                field = value;
+            }
+        }
         public string Unit_p { get; init; }
         public string Unit_t { get; init; }
-        public double[] P_Adc { get; init; }
-        public double[] T_Adc { get; init; }
+        public double[] P_Adc
+        {
+            get;
+            init
+            {
+                if (value.Length < 1)
+                    throw new ArgumentException("Массив P_Adc должен содержать не менее 1 элемента.", nameof(P_Adc));
+                field = value;
+            }
+        }
+        public double[] T_Adc
+        {
+            get;
+            init
+            {
+                if (value.Length < 1)
+                    throw new ArgumentException("Массив T_Adc должен содержать не менее 1 элемента.", nameof(T_Adc));
+                field = value;
+            }
+        }
         public double[] P_Values { get; init; }
-        public double[] Range_p { get; init; }
-        public double[] Range_t { get; init; }
-        public double[] Adc_Range_p { get; init; }
-        public double[] Adc_Range_t { get; init; }
-        public int[] CheckGrid {  get; init; }
+        public double[] Range_p
+        {
+            get;
+            init
+            {
+                if (value.Length != 2)
+                    throw new ArgumentException("Массив range должен содержать ровно 2 элемента.", nameof(Range_p));
+                if (value[0] >= value[1])
+                    throw new ArgumentException("Нижняя граница должна быть меньше верхней.", nameof(Range_p));
+                field = value;
+            }
+        }
+        public double[] Range_t
+        {
+            get;
+            init
+            {
+                if (value.Length != 2)
+                    throw new ArgumentException("Массив range должен содержать ровно 2 элемента.", nameof(Range_t));
+                if (value[0] >= value[1])
+                    throw new ArgumentException("Нижняя граница должна быть меньше верхней.", nameof(Range_t));
+                field = value;
+            }
+        }
+        public double[] Adc_Range_p
+        {
+            get;
+            init
+            {
+                if (value.Length != 2)
+                    throw new ArgumentException("Массив range должен содержать ровно 2 элемента.", nameof(Adc_Range_p));
+                if (value[0] >= value[1])
+                    throw new ArgumentException("Нижняя граница должна быть меньше верхней.", nameof(Adc_Range_p));
+                field = value;
+            }
+        }
+        public double[] Adc_Range_t
+        {
+            get;
+            init
+            {
+                if (value.Length != 2)
+                    throw new ArgumentException("Массив range должен содержать ровно 2 элемента.", nameof(Adc_Range_t));
+                if (value[0] >= value[1])
+                    throw new ArgumentException("Нижняя граница должна быть меньше верхней.", nameof(Adc_Range_t));
+                field = value;
+            }
+        }
+        public int[] CheckGrid
+        {
+            get;
+            init
+            {
+                if (value.Length != 2)
+                    throw new ArgumentException("Массив должен содержать ровно 2 элемента.", nameof(CheckGrid));
+                if (value[0] <= 0 || value[1] <= 0)
+                    throw new ArgumentException("Количество точек должно быть больше 0", nameof(CheckGrid));
+                field = value;
+            }
+        }
         public double LimitMaxError { get; init; }
         public double LimitMaxRelativeError { get; init; }
         public double LimitStandardError { get; init; }
@@ -71,17 +153,17 @@
             Normalize = false;
             P_Pow = 0;
             T_Pow = 0;
-            CalibrationIndexes = [];
+            CalibrationIndexes = [0, 1, 2, 3];
             Unit_p = "";
             Unit_t = "";
-            P_Adc = [];
-            T_Adc = [];
-            P_Values = [];
-            Adc_Range_p = [];
-            Adc_Range_t = [];
-            Range_p = [];
-            Range_t = [];
-            CheckGrid = [];
+            P_Adc = [0, 1, 2, 3];
+            T_Adc = [0, 1, 2, 3];
+            P_Values = [0];
+            Adc_Range_p = [0, 100];
+            Adc_Range_t = [0, 100];
+            Range_p = [0, 100];
+            Range_t = [0, 100];
+            CheckGrid = [100, 100];
             LimitMaxError = 0;
             LimitMaxRelativeError = 0;
             LimitStandardError = 0;
