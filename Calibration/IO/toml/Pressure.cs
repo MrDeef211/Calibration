@@ -4,12 +4,14 @@ using Core.Model.Data.Pressure;
 using Core.Model.Exceptions;
 using Core.Model.Reports;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Syntax;
 using static Calibration.IO.toml.IOBase;
 
+[assembly: InternalsVisibleTo("Tests")]
 namespace Calibration.IO.toml
 {
     internal static partial class Pressure

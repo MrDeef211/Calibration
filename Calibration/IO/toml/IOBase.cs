@@ -1,14 +1,16 @@
 ﻿using Core.Model.Data;
 using Core.Model.Exceptions;
 using System.Collections;
+using System.Runtime.CompilerServices;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Serialization;
 using Tomlyn.Syntax;
 
+[assembly: InternalsVisibleTo("Tests")]
 namespace Calibration.IO.toml
 {
-    public static class IOBase
+    internal static class IOBase
     {
         public static void PrintHelp()
         {

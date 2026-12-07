@@ -5,9 +5,11 @@ using Core.Model.Data.Pressure;
 using Core.Model.Data.Temperature;
 using Core.Model.Exceptions;
 using Core.Model.Reports;
+using System.Runtime.CompilerServices;
 using Tomlyn;
 using Tomlyn.Model;
 
+[assembly: InternalsVisibleTo("Tests")]
 internal class Program
 {
     private enum CalibrateType
