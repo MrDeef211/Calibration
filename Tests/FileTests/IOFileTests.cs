@@ -26,10 +26,7 @@ namespace Tests.FileTests
         private string TempPath(string name)
             => Path.Combine(_tempDir, name);
 
-        // --------------------------------------------------------------------
         // Входные TOML-документы
-        // --------------------------------------------------------------------
-
         private static string PressureInputToml() => """"
             [identification]
             timestamp = "2024-05-01T10:00:00"
@@ -113,10 +110,7 @@ namespace Tests.FileTests
             type = "{type}"
             """;
 
-        // --------------------------------------------------------------------
         // Тесты Pressure.ReadFile / Pressure.Write
-        // --------------------------------------------------------------------
-
         [Fact]
         public void PressureReadFile_ParsesParametersAndData()
         {
@@ -241,10 +235,7 @@ namespace Tests.FileTests
             Assert.Contains("FAIL", content);
         }
 
-        // --------------------------------------------------------------------
         // Тесты Temperature.ReadFile / Temperature.Write
-        // --------------------------------------------------------------------
-
         [Fact]
         public void TemperatureReadFile_ParsesParametersAndData()
         {
@@ -321,10 +312,8 @@ namespace Tests.FileTests
             Assert.Contains("FAIL", content);
         }
 
-        // --------------------------------------------------------------------
-        // Тесты IOBase.ReadId
-        // --------------------------------------------------------------------
 
+        // Тесты IOBase.ReadId
         [Fact]
         public void ReadId_ParsesIdentification()
         {
@@ -340,10 +329,7 @@ namespace Tests.FileTests
             Assert.Equal("U", id.User);
         }
 
-        // --------------------------------------------------------------------
         // Тесты Program.ParseArguments (через рефлексию)
-        // --------------------------------------------------------------------
-
         [Fact]
         public void ParseArguments_NoArgs_UsesDefaults()
         {
@@ -457,10 +443,7 @@ namespace Tests.FileTests
             Assert.IsType<Core.Model.Exceptions.FileErrorException>(ex.InnerException);
         }
 
-        // --------------------------------------------------------------------
         // Сквозные тесты Program.Main через рефлексию
-        // --------------------------------------------------------------------
-
         [Fact]
         public void Main_HelpFlag_WritesHelpToConsole()
         {
@@ -518,23 +501,17 @@ namespace Tests.FileTests
         public void Main_BadInput_ProducesErrorReport()
         {
             string input = TempPath("main_bad_in.toml");
-            // Файл существует, но внутри — мусор без нужных секций
             File.WriteAllText(input, "[identification]\ntype = \"Temperature\"\n");
             string output = TempPath("main_bad_out.toml");
 
             CaptureMainOutput(["-t", input, output]);
 
-            // Main при ошибке пишет в BuildErrorPath(output) файл "Error <name> yy-MM-dd_HH-mm.toml"
             string[] produced = Directory.GetFiles(_tempDir, "Error *", SearchOption.TopDirectoryOnly);
             Assert.NotEmpty(produced);
             string errorContent = File.ReadAllText(produced[0]);
             Assert.Contains("С ОШИБКОЙ", errorContent);
             Assert.Contains("FAIL", errorContent);
         }
-
-        // --------------------------------------------------------------------
-        // Помощники для рефлексии
-        // --------------------------------------------------------------------
 
         private static Type ProgramType()
         {

@@ -15,6 +15,7 @@
         public double[] Range_t { get; init; }
         public double[] Adc_Range_p { get; init; }
         public double[] Adc_Range_t { get; init; }
+        public int[] CheckGrid {  get; init; }
         public double LimitMaxError { get; init; }
         public double LimitMaxRelativeError { get; init; }
         public double LimitStandardError { get; init; }
@@ -39,6 +40,7 @@
             double[] adc_range_t,
             double[] range_p,
             double[] range_t,
+            int[] checkGrid,
             double limitMaxError,
             double limitMaxRelativeError,
             double limitStandardError,
@@ -57,6 +59,7 @@
             Adc_Range_t = adc_range_t;
             Range_p = range_p;
             Range_t = range_t;
+            CheckGrid = checkGrid;
             LimitMaxError = limitMaxError;
             LimitMaxRelativeError = limitMaxRelativeError;
             LimitStandardError = limitStandardError;
@@ -78,6 +81,7 @@
             Adc_Range_t = [];
             Range_p = [];
             Range_t = [];
+            CheckGrid = [];
             LimitMaxError = 0;
             LimitMaxRelativeError = 0;
             LimitStandardError = 0;

@@ -180,6 +180,7 @@ namespace Core.Model.Reports
                 Nu = nu;
                 Nv = nv;
                 ViolationsCount = nu * nv;
+                Coefficients = A;
                 return;
             }
 

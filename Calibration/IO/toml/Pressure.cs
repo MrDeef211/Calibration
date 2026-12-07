@@ -128,6 +128,7 @@ namespace Calibration.IO.toml
             TomlArray adc_range_t = (TomlArray)paramsBlock["adc_range_t"];
             TomlArray range_p = (TomlArray)paramsBlock["range_p"];
             TomlArray range_t = (TomlArray)paramsBlock["range_t"];
+            TomlArray check_grid = (TomlArray)paramsBlock["check_grid"];
 
             var pressureData = new PressureData(
                 normalize,
@@ -143,6 +144,7 @@ namespace Calibration.IO.toml
                 [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                 [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                 [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                [.. check_grid.Select(x => Convert.ToInt32(x, CultureInfo.InvariantCulture))],
                 Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["max_error_pct_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
@@ -192,6 +194,7 @@ namespace Calibration.IO.toml
                 AddKeyValue(paramsTable, "range_t", CreateArray(data.Range_t), "Диапазон температуры");
                 AddKeyValue(paramsTable, "adc_range_p", CreateArray(data.Adc_Range_p), "Диапазон АЦП давления");
                 AddKeyValue(paramsTable, "adc_range_t", CreateArray(data.Adc_Range_t), "Диапазон АЦП температуры");
+                AddKeyValue(paramsTable, "check_grid", CreateArray(data.CheckGrid), "Сетка проверки монотонности");
 
                 AddKeyValue(paramsTable, "max_error_limit", new FloatValueSyntax(data.LimitMaxError), "Допуск макс. погрешности");
                 AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск СКО");
@@ -246,6 +249,7 @@ namespace Calibration.IO.toml
             AddKeyValue(paramsTable, "range_t", CreateArray(data.Range_t), "Диапазон температуры");
             AddKeyValue(paramsTable, "adc_range_p", CreateArray(data.Adc_Range_p), "Диапазон АЦП давления");
             AddKeyValue(paramsTable, "adc_range_t", CreateArray(data.Adc_Range_t), "Диапазон АЦП температуры");
+            AddKeyValue(paramsTable, "check_grid", CreateArray(data.CheckGrid), "Сетка проверки монотонности");
             AddKeyValue(paramsTable, "max_error_limit", new FloatValueSyntax(data.LimitMaxError), "Допуск макс. погрешности");
             AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск СКО");
             AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск макс. приведённой погрешности");

@@ -1,4 +1,6 @@
-﻿using System.Buffers;
+﻿// Ignore Spelling: maxt tmax tmin
+
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Core.Model;

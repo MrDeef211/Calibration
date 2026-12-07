@@ -1,9 +1,7 @@
-﻿using Core.Model.Data.Pressure;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics.Metrics;
+﻿// Ignore Spelling: tpow ppow
+
+using Core.Model.Data.Pressure;
 using System.Globalization;
-using System.Text;
 
 namespace Core.Model.Reports
 {
@@ -27,9 +25,9 @@ namespace Core.Model.Reports
         /// <summary>Число различных температурных уровней в калибровке.</summary>
         public int TemperatureLevels { get; init; }
         /// <summary>Разрывы в покрытии по температуре (значимые).</summary>
-        public IReadOnlyList<CoverageGap> CoverageGaps { get; init; }
+        public required IReadOnlyList<CoverageGap> CoverageGaps { get; init; }
         /// <summary>Непокрытые края рабочего диапазона.</summary>
-        public IReadOnlyList<CoverageEdge> CoverageEdges { get; init; }
+        public required IReadOnlyList<CoverageEdge> CoverageEdges { get; init; }
         /// <summary>Текущая степень по давлению.</summary>
         public int PpowCurrent { get; init; }
         /// <summary>Текущая степень по температуре.</summary>
@@ -43,11 +41,11 @@ namespace Core.Model.Reports
         /// <summary>Ошибка на контроле при рекомендуемых степенях.</summary>
         public double ErrorAdvised { get; init; }
         /// <summary>Проверенные варианты степеней.</summary>
-        public IReadOnlyList<DegreeProbe> DegreeTable { get; init; }
+        public required IReadOnlyList<DegreeProbe> DegreeTable { get; init; }
         /// <summary>Рекомендация по точкам в текстовом виде.</summary>
-        public string PointsAdvice { get; init; }
+        public required string PointsAdvice { get; init; }
         /// <summary>Рекомендация по степеням в текстовом виде.</summary>
-        public string DegreeAdvice { get; init; }
+        public required string DegreeAdvice { get; init; }
         /// <summary>Оценка степеней возможна только при наличии контрольных точек.</summary>
         public bool DegreesAssessed => ControlPointCount > 0;
 
@@ -86,7 +84,7 @@ namespace Core.Model.Reports
                 DegreeTable = degrees.Table,
                 PointsAdvice = pointsAdvice,
                 DegreeAdvice = degreeAdvice
-            };            
+            };
         }
 
         /// <summary>

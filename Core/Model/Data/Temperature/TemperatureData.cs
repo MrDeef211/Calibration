@@ -10,6 +10,7 @@
         public double[] T_Values { get; init; }
         public double[] Range_t { get; init; }
         public double[] Adc_Range_t { get; init; }
+        public int CheckCount {  get; init; }
         public double LimitMaxError { get; init; }
         public double LimitMaxRelativeError { get; init; }
         public double LimitStandardError { get; init; }
@@ -28,6 +29,7 @@
             double[] values,
             double[] range_t,
             double[] adc_Range_t,
+            int checkCount,
             double limitMaxError,
             double limitMaxRelativeError,
             double limitStandardError,
@@ -41,6 +43,7 @@
             T_Values = values;
             Range_t = range_t;
             Adc_Range_t = adc_Range_t;
+            CheckCount = checkCount;
             LimitMaxError = limitMaxError;
             LimitMaxRelativeError = limitMaxRelativeError;
             LimitStandardError = limitStandardError;
@@ -57,6 +60,7 @@
             T_Values = [];
             Range_t = [];
             Adc_Range_t = [];
+            CheckCount = 0;
             LimitMaxError = 0;
             LimitMaxRelativeError = 0;
             LimitStandardError = 0;

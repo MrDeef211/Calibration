@@ -34,7 +34,7 @@ namespace Tests.UnitTests
                 p_ref[i] = calibPoints[i].Reference;
             }
 
-            return MathTool.Polyfit2(1, 1, p_adc, t_adc, p_ref);
+            return MathTool.Polyfit2(pow_p, pow_t, p_adc, t_adc, p_ref);
         }
 
         private static FitReport Report(double[,] A, List<PressMeasurement> points)
@@ -70,7 +70,7 @@ namespace Tests.UnitTests
                 p_ref[i] = calibPoints[i].Reference;
             }
 
-            double[,] A = MathTool.Polyfit2(1, 1, p_adc, t_adc, p_ref);
+            double[,] A = MathTool.Polyfit2(pow_p, pow_t, p_adc, t_adc, p_ref);
 
             return new FitReport(p_adc, t_adc, A);
         }
@@ -162,7 +162,7 @@ namespace Tests.UnitTests
             double limitStandardError = 1.0,
             double limitStandardRelativeError = 0.1)
         {
-            calibrationIndexes ??= Enumerable.Range(0, adc.Length).ToArray();
+            calibrationIndexes ??= [.. Enumerable.Range(0, adc.Length)];
 
             return new TemperatureData(
                 normalize,
@@ -173,6 +173,7 @@ namespace Tests.UnitTests
                 values,
                 range ?? [0, 100],
                 adcRange ?? [2700, 3900],
+                100,
                 limitMaxError,
                 limitMaxRelativeError,
                 limitStandardError,
@@ -183,8 +184,8 @@ namespace Tests.UnitTests
         public void Polyfit1RecoversPolynomial()
         {
             double[] adc = [2700, 3000, 3300, 3600, 3900];
-            double[] u = adc.Select(x => T.Normalize(x)).ToArray();
-            double[] reference = u.Select(x => 20.0 + 3.0 * x + 0.5 * x * x).ToArray();
+            double[] u = [.. adc.Select(x => T.Normalize(x))];
+            double[] reference = [.. u.Select(x => 20.0 + 3.0 * x + 0.5 * x * x)];
 
             double[] coefficients = MathTool.Polyfit1(2, u, reference);
 
@@ -197,8 +198,8 @@ namespace Tests.UnitTests
         public void CalibrateTemperatureRecoversPolynomial()
         {
             double[] adc = [2700, 3000, 3300, 3600, 3900];
-            double[] u = adc.Select(x => T.Normalize(x)).ToArray();
-            double[] reference = u.Select(x => 20.0 + 3.0 * x + 0.5 * x * x).ToArray();
+            double[] u = [.. adc.Select(x => T.Normalize(x))];
+            double[] reference = [.. u.Select(x => 20.0 + 3.0 * x + 0.5 * x * x)];
 
             var data = Create(
                 adc,
@@ -240,7 +241,7 @@ namespace Tests.UnitTests
         public void ZeroErrorGivesZeroMetrics()
         {
             var poly = new[,] { { 42.0 } };
-            var points = new[] { new PressMeasurement(true, 80, 3300, 42.0) };
+            //var points = new[] { new PressMeasurement(true, 80, 3300, 42.0) };
 
             var p = MathTool.Calculate(poly, 160, 3300);
             var dp = MathTool.Difference([42], [p]);
@@ -770,7 +771,7 @@ namespace Tests.UnitTests
             double limitStandardError = 1.0,
             double limitStandardRelativeError = 0.1)
         {
-            calibrationIndexes ??= Enumerable.Range(0, adc.Length).ToArray();
+            calibrationIndexes ??= [.. Enumerable.Range(0, adc.Length)];
 
             return new TemperatureData(
                 normalize,
@@ -781,6 +782,7 @@ namespace Tests.UnitTests
                 values,
                 range ?? [0, 100],
                 adcRange ?? [2700, 3900],
+                100,
                 limitMaxError,
                 limitMaxRelativeError,
                 limitStandardError,
@@ -951,6 +953,7 @@ namespace Tests.UnitTests
                 [2700, 3900],
                 [0, 1000],
                 [0, 100],
+                [100, 100],
                 0, 0, 0, 0
             );
 
@@ -1077,6 +1080,7 @@ namespace Tests.UnitTests
                 [2700, 3900],
                 [0, 1000],
                 [0, 100],
+                [100, 100],
                 0, 0, 0, 0
             );
 

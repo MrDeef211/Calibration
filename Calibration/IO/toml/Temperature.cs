@@ -125,6 +125,7 @@ namespace Calibration.IO.toml
                 t_ref,
                 [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                 [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                (int)(long)paramsBlock["check_count"],
                 Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["max_error_pct_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
@@ -170,6 +171,7 @@ namespace Calibration.IO.toml
 
                 AddKeyValue(paramsTable, "range_t", CreateArray(data.Range_t), "Диапазон температуры");
                 AddKeyValue(paramsTable, "adc_range_t", CreateArray(data.Adc_Range_t), "Диапазон АЦП температуры");
+                AddKeyValue(paramsTable, "check_count", new IntegerValueSyntax(data.CheckCount), "Количество точек проверки монотонности");
 
                 AddKeyValue(paramsTable, "max_error_limit", new FloatValueSyntax(data.LimitMaxError), "Допуск макс. погрешности");
                 AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск СКО");
@@ -220,6 +222,7 @@ namespace Calibration.IO.toml
             AddKeyValue(paramsTable, "polynomial_degree_t", new IntegerValueSyntax(data.T_Pow), "Степень полинома по температуре");
             AddKeyValue(paramsTable, "range_t", CreateArray(data.Range_t), "Диапазон температуры");
             AddKeyValue(paramsTable, "adc_range_t", CreateArray(data.Adc_Range_t), "Диапазон АЦП температуры");
+            AddKeyValue(paramsTable, "check_count", new IntegerValueSyntax(data.CheckCount), "Количество точек проверки монотонности");
             AddKeyValue(paramsTable, "max_error_limit", new FloatValueSyntax(data.LimitMaxError), "Допуск макс. погрешности");
             AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск СКО");
             AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск макс. приведённой погрешности");
