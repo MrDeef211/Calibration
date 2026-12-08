@@ -116,6 +116,14 @@ namespace Calibration.IO.toml
             TomlArray adc_range_t = (TomlArray)paramsBlock["adc_range_t"];
             TomlArray range_t = (TomlArray)paramsBlock["range_t"];
 
+            int check_count = 100;
+
+            try
+            {
+                check_count = (int)(long)paramsBlock["check_count"];
+            }
+            catch { }
+
             var temperatureData = new TemperatureData(
                 normalize,
                 (int)(long)paramsBlock["polynomial_degree_t"],
@@ -125,7 +133,7 @@ namespace Calibration.IO.toml
                 t_ref,
                 [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                 [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                (int)(long)paramsBlock["check_count"],
+                check_count,
                 Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["max_error_pct_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),

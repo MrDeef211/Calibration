@@ -128,7 +128,14 @@ namespace Calibration.IO.toml
             TomlArray adc_range_t = (TomlArray)paramsBlock["adc_range_t"];
             TomlArray range_p = (TomlArray)paramsBlock["range_p"];
             TomlArray range_t = (TomlArray)paramsBlock["range_t"];
-            TomlArray check_grid = (TomlArray)paramsBlock["check_grid"];
+            int[] check_grid = [100, 100];
+
+            try
+            {
+                TomlArray check_gridT = (TomlArray)paramsBlock["check_grid"];
+                check_grid = [.. check_gridT.Select(x => Convert.ToInt32(x, CultureInfo.InvariantCulture))];
+            }
+            catch { }
 
             var pressureData = new PressureData(
                 normalize,
@@ -144,7 +151,7 @@ namespace Calibration.IO.toml
                 [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                 [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                 [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                [.. check_grid.Select(x => Convert.ToInt32(x, CultureInfo.InvariantCulture))],
+                check_grid,
                 Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["max_error_pct_limit"], CultureInfo.InvariantCulture),
                 Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
