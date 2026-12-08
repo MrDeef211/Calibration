@@ -32,6 +32,7 @@ Temperature Data Report.toml <- протокол калибровки темпе
 ### 1. Флаги:
 
 `--temperature` или `-temp` или `-t` — только температура;
+
 `--pressure` или `-press` или `-p` — только давление.
 
 ```
