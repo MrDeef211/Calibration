@@ -120,7 +120,7 @@ namespace Core.Model.Reports
                     double share = (to - from) / covered;
                     if (share <= SignificantGapShare) continue;
 
-                    int add = Math.Max(1, (int)Math.Ceiling(share * 4));
+                    int add = Math.Max(1, (int)Math.Ceiling(share * 5));
                     gaps.Add(new CoverageGap(from, to, share * 100.0, add));
                 }
             }

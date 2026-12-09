@@ -35,6 +35,8 @@ namespace Core.Model.Reports
                 throw new DataErrorException("Размерность сетки не может быть меньше 2");
 
             t_range ??= [-1, 1];
+            
+            
 
             if (t_range.Length != 2)
                 throw new ArgumentException("Массив range должен содержать ровно 2 элемента.", nameof(t_range));
