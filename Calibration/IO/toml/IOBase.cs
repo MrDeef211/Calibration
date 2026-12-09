@@ -19,8 +19,8 @@ namespace Calibration.IO.toml
 
                 Команды:
                 -h, -help, -? или \? - Помощь
-                -p, -press или --pressure - Калибровка давления
-                -t, -temp или --temperature - Калибровка температуры 
+                -p или --pressure - Калибровка давления
+                -t или --temperature - Калибровка температуры 
 
                 Форматы файлов:
                 .toml
