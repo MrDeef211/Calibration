@@ -309,7 +309,7 @@ check_grid = [100, 100]     # узлов по давлению, узлов по 
 | `metrology_test_result` | погрешности на всех точках набора |
 | `math_stability` | монотонность, обусловленность, ранг |
 | `recommendations` | рекомендации: где не хватает точек, какие степени выбрать |
-| `polynomial` | коэффициенты `a[i][j]` |
+| `polynomial` | коэффициенты `a[i, j]` |
 | `data` | измерения с расчётными значениями и погрешностями |
 
 Приведённая погрешность считается от размаха диапазона давления:
@@ -552,7 +552,6 @@ degree_table = [
 ```bat
 for %%f in (inputs\*.toml) do (
     Calibration.exe "%%f"
-    echo %%f -^> код %ERRORLEVEL%
 )
 ```
 
@@ -561,7 +560,6 @@ for %%f in (inputs\*.toml) do (
 ```powershell
 Get-ChildItem inputs\*.toml | ForEach-Object {
     .\Calibration.exe $_.FullName
-    "$($_.Name) -> код $LASTEXITCODE"
 }
 ```
 
@@ -570,14 +568,10 @@ Get-ChildItem inputs\*.toml | ForEach-Object {
 ```bash
 for file in inputs/*.toml; do
     ./Calibration "$file"
-    echo "$file -> код $?"
 done
 ```
 
 Протоколы запишутся рядом с исходными файлами с суффиксом ` Report`.
-Код возврата `0` означает, что проверки пройдены, `4` — что есть `FAIL`.
-Это удобно для отбраковки партии: собирайте список файлов с кодом `4`
-и разбирайте их отдельно.
 
 # Возможные ошибки и что делать
 
@@ -625,7 +619,7 @@ done
 | `polynomial_degree_t` | `3` | степень по температуре, задаёт число шагов Горнера |
 | `adc_range_p` | `[0.0, 160.0]` | границы диапазона АЦП давления, для `Padc_center`,`Padc_half` |
 | `adc_range_t` | `[2700.0, 3900.0]` | границы диапазона АЦП температуры, для `Tadc_center`,`Tadc_half` |
-| `coefficients` | матрица `3 × 4` | коэффициенты `a[i][j]`, `i` — по давлению, `j` — по температуре |
+| `coefficients` | матрица `3 × 4` | коэффициенты `a[i, j]`, `i` — по давлению, `j` — по температуре |
 
 Остальные секции (`identification`, `metrology_*`, `math_stability`,
 `calibration_advice`, `data`) в прошивку не переносятся — они нужны для
@@ -635,14 +629,14 @@ done
 (polynomial_degree_t + 1)`. Для `Ppow=2, Tpow=3` это `3 × 4 = 12` значений,
 что совпадает с полем `number_of_coefficients`.
 
-**Как читать матрицу.** `coefficients[i][j]` — коэффициент при `Pnormⁱ · Tnormʲ`,
+**Как читать матрицу.** `coefficients[i, j]` — коэффициент при `Pnormⁱ · Tnormʲ`,
 где `i` меняется по давлению (строка), `j` — по температуре (столбец):
 
 ```
 coefficients = [
-    [a[0][0], a[0][1], a[0][2], a[0][3]],   // i=0: свободный член и члены по Tnorm…Tnorm³
-    [a[1][0], a[1][1], a[1][2], a[1][3]],   // i=1: линейный по Pnorm
-    [a[2][0], a[2][1], a[2][2], a[2][3]]    // i=2: Pnorm²
+    [a[0, 0], a[0, 1], a[0, 2], a[0, 3]],   // i=0: свободный член и члены по Tnorm…Tnorm³
+    [a[1, 0], a[1, 1], a[1, 2], a[1, 3]],   // i=1: линейный по Pnorm
+    [a[2, 0], a[2, 1], a[2, 2], a[2, 3]]    // i=2: Pnorm²
 ]
 ```
 
@@ -685,7 +679,7 @@ Tnorm = (Tadc − Tadc_center) / Tadc_half
 #define ADC_T_CENTER  3300.0f
 #define ADC_T_HALF    600.0f
 
-/* Коэффициенты из секции [polynomial], a[i][j] */
+/* Коэффициенты из секции [polynomial], a[i, j] */
 static const float a[NP][NT] = {
     {  508.9888730326967f,  -3.095088974157f,   -0.66109040070973f,   3.3488092839027f   },
     {  511.7756463816272f,  -1.934506091161f,    0.38564364200125f,   3.4574201093974f   },
