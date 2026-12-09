@@ -488,13 +488,13 @@ condition_number = σ_max / σ_min
 
 ```toml
 [recommendations]
-points_advice = "Точки: добавить 2 точки в интервале adc_t 2468..2775 (разрыв 45% диапазона); добавить 2 точки в интервале adc_t 2948..3150 (разрыв 30% диапазона); проверить край диапазона ниже 2468 (не покрыто 19%)." # Рекомендация по точкам
-degree_advice = "Степени: рекомендуется Ppow=2, Tpow=3 — ошибка на контроле 2.446 (сейчас 2.483)." # Рекомендация по степеням
+points_advice = "Точки: добавить 3 точки в интервале adc_t 2468..2775 (разрыв 45% диапазона); добавить 2 точки в интервале adc_t 2948..3150 (разрыв 30% диапазона); проверить край диапазона ниже 2468 (не покрыто 19%)." # Рекомендация по точкам
+degree_advice = "Степени: рекомендуется Ppow=2, Tpow=3 — ошибка на контроле 0.146 (сейчас 2.483)." # Рекомендация по степеням
 calibration_points = 48 # Калибровочных точек
 test_points = 108 # Тестовых точек
 temperature_levels = 5 # Температурных уровней
 coverage_gaps = [
-    { from = 2467.5, to = 2775.0, share_percent = 45.05494505494506, add_points = 2 },
+    { from = 2467.5, to = 2775.0, share_percent = 45.05494505494506, add_points = 3 },
     { from = 2947.5, to = 3150.0, share_percent = 29.67032967032967, add_points = 2 }
 ] # Разрывы в покрытии по температуре
 coverage_edges = [
@@ -505,14 +505,14 @@ Tpow_current = 3 # Текущая степень по температуре
 Ppow_advised = 2 # Рекомендуемая степень по давлению
 Tpow_advised = 3 # Рекомендуемая степень по температуре
 error_current = 2.4833696748694365 # Ошибка на контроле при текущих степенях
-error_advised = 2.445590355616332 # Ошибка на контроле при рекомендуемых степенях
+error_advised = 0.145590355616332 # Ошибка на контроле при рекомендуемых степенях
 degree_table = [
-    { P_pow = 2, T_pow = 3, calibration_error = 0.13809326811849587, control_error = 2.445590355616332, recommended = true },
-    { P_pow = 2, T_pow = 4, calibration_error = 0.13827564633263023, control_error = 24.74770133093469, recommended = false },
-    { P_pow = 3, T_pow = 2, calibration_error = 0.5542170188813316, control_error = 5.416456784376578, recommended = false },
+    { P_pow = 2, T_pow = 3, calibration_error = 0.13809326811849587, control_error = 0.145590355616332, recommended = true },
+    { P_pow = 2, T_pow = 4, calibration_error = 0.13827564633263023, control_error = 2.74770133093469, recommended = false },
+    { P_pow = 3, T_pow = 2, calibration_error = 0.5542170188813316, control_error = 1.416456784376578, recommended = false },
     { P_pow = 3, T_pow = 3, calibration_error = 0.08952911003186159, control_error = 2.4833696748694365, recommended = false },
-    { P_pow = 3, T_pow = 4, calibration_error = 0.09126751376098241, control_error = 15.665348460221335, recommended = false },
-    { P_pow = 4, T_pow = 2, calibration_error = 0.5449918529507158, control_error = 5.303391971568317, recommended = false },
+    { P_pow = 3, T_pow = 4, calibration_error = 0.09126751376098241, control_error = 1.665348460221335, recommended = false },
+    { P_pow = 4, T_pow = 2, calibration_error = 0.5449918529507158, control_error = 1.303391971568317, recommended = false },
     { P_pow = 4, T_pow = 3, calibration_error = 0.07840395538391931, control_error = 2.4788600248070907, recommended = false },
 ] # Проверенные варианты степеней
 ```
