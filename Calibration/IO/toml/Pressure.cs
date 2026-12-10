@@ -329,8 +329,8 @@ namespace Calibration.IO.toml
             {
                 ["P_pow"] = (long)probe.Ppow,
                 ["T_pow"] = (long)probe.Tpow,
-                ["calibration_error"] = probe.CalibrationError,
-                ["control_error"] = probe.ControlError,
+                ["calibration_error"] = Math.Round(probe.CalibrationError, 3),
+                ["control_error"] = Math.Round(probe.ControlError, 3),
                 ["recommended"] = probe.Ppow == recommendations.PpowAdvised
                       && probe.Tpow == recommendations.TpowAdvised
                       && recommendations.DegreesAssessed
