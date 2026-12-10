@@ -60,6 +60,7 @@ internal class Program
         }
 
         bool runAll = options.Type is null;
+        bool skipTemp = false;
 
         if (runAll || options.Type == CalibrateType.Temperature)
         {
@@ -67,7 +68,7 @@ internal class Program
                 ? BuildPrefixedPath(options.BaseOutputFile, "Temperature ")
                 : options.BaseOutputFile;
 
-            RunTemperatureCalibration(options.InputFile, outputFile);
+            skipTemp = !RunTemperatureCalibration(options.InputFile, outputFile, !runAll);
         }
 
         if (runAll || options.Type == CalibrateType.Pressure)
@@ -76,7 +77,7 @@ internal class Program
                 ? BuildPrefixedPath(options.BaseOutputFile, "Pressure ")
                 : options.BaseOutputFile;
 
-            RunPressureCalibration(options.InputFile, outputFile);
+            RunPressureCalibration(options.InputFile, outputFile, !runAll || skipTemp);
         }
     }
 
@@ -164,7 +165,7 @@ internal class Program
         return null;
     }
 
-    private static void RunPressureCalibration(string inputFile, string outputFile)
+    private static bool RunPressureCalibration(string inputFile, string outputFile, bool solo)
     {
         PressureData? pressureData = null;
         Identification? id = null;
@@ -173,19 +174,28 @@ internal class Program
         {
             id = IOBase.ReadId(inputFile);
             pressureData = Pressure.ReadFile(inputFile);
-            if (pressureData == null)
-                return;
+            if (pressureData == null && !solo)
+            {
+                Console.WriteLine("Блока давления в файле нет, пропуск");
+                return false;
+            }
+            else if (pressureData == null)
+            {
+                throw new FileErrorException("Блока давления в файле нет.");
+            }
             PressureCalibrationResult result = Calibrator.CalibratePressure(pressureData);
             Recommendations recommendations = Recommendations.Create(pressureData, result);
             Pressure.Write(id, pressureData, result, recommendations, outputFile);
+            return true;
         }
         catch (Exception ex)
         {
             Pressure.Write(id, pressureData, ex, BuildErrorPath(outputFile));
-        }
+            return false;
+        }        
     }
 
-    private static void RunTemperatureCalibration(string inputFile, string outputFile)
+    private static bool RunTemperatureCalibration(string inputFile, string outputFile, bool solo)
     {
         TemperatureData? temperatureData = null;
         Identification? id = null;
@@ -194,14 +204,23 @@ internal class Program
         {
             id = IOBase.ReadId(inputFile);
             temperatureData = Temperature.ReadFile(inputFile);
-            if (temperatureData == null)
-                return;
+            if (temperatureData == null && !solo)
+            {
+                Console.WriteLine("Блока температуры в файле нет, пропуск");
+                return false;
+            }
+            else if (temperatureData == null)
+            {
+                throw new FileErrorException("Блока температуры в файле нет.");
+            }
             TemperatureCalibrationResult result = Calibrator.CalibrateTemperature(temperatureData);
             Temperature.Write(id, temperatureData, result, outputFile);
+            return true;
         }
         catch (Exception ex)
         {
             Temperature.Write(id, temperatureData, ex, BuildErrorPath(outputFile));
+            return false;
         }
     }
 
