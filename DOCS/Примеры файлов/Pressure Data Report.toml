@@ -2,7 +2,7 @@
 #==============================================================================
 
 [identification]
-timestamp = "2026-12-07T11:15:35" # Время калибровки
+timestamp = "2026-12-10T08:13:30" # Время калибровки
 model = "UMT-3" # Модель прибора
 serial_number = "SN-2026-0042" # Серийный номер
 software_version = "v2.4.1" # Версия ПО
@@ -69,10 +69,10 @@ Tpow_advised = 4 # Рекомендуемая степень по темпера
 error_current = -0.2662262988101247 # Ошибка на контроле при текущих степенях
 error_advised = 0.26641805509655114 # Ошибка на контроле при рекомендуемых степенях
 degree_table = [
-    { P_pow = 3, T_pow = 3, calibration_error = 0.49224294731470764, control_error = 0.5972506454025961, recommended = false },
-    { P_pow = 3, T_pow = 4, calibration_error = 0.09068504465292904, control_error = 0.26641805509655114, recommended = true },
-    { P_pow = 4, T_pow = 3, calibration_error = 0.5036141611221865, control_error = 0.5792259914612714, recommended = false },
-    { P_pow = 4, T_pow = 4, calibration_error = 0.07990785607671569, control_error = 0.2662262988101247, recommended = false }
+    { P_pow = 3, T_pow = 3, calibration_error = 0.492, control_error = 0.597, recommended = false },
+    { P_pow = 3, T_pow = 4, calibration_error = 0.091, control_error = 0.266, recommended = true },
+    { P_pow = 4, T_pow = 3, calibration_error = 0.504, control_error = 0.579, recommended = false },
+    { P_pow = 4, T_pow = 4, calibration_error = 0.08, control_error = 0.266, recommended = false }
 ] # Проверенные варианты степеней
 
 [polynomial]
