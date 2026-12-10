@@ -40,7 +40,7 @@ public static class Calibrator
         if (temperatureData.Normalize)
         {
             calibrationt_adc = normalizer.Normalize(calibrationt_adc);
-            t_adc = normalizer.Normalize(t_adc);
+            t_adc = normalizer.ForceNormalize(t_adc);
         }
 
         coefficients = Polyfit1(
@@ -104,8 +104,8 @@ public static class Calibrator
         {
             calibrationt_p_adc = p_normalizer.Normalize(calibrationt_p_adc);
             calibrationt_t_adc = t_normalizer.Normalize(calibrationt_t_adc);
-            p_adc = p_normalizer.Normalize(pressureData.P_Adc);
-            t_adc = t_normalizer.Normalize(pressureData.T_Adc);
+            p_adc = p_normalizer.ForceNormalize(pressureData.P_Adc);
+            t_adc = t_normalizer.ForceNormalize(pressureData.T_Adc);
         }
 
         coefficients = Polyfit2(

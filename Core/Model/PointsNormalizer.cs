@@ -38,7 +38,13 @@ public class PointsNormalizer
         ArgumentOutOfRangeException.ThrowIfLessThan(value, _mint, _tminStr);
         return (value - Center) * InvHalf;
     }
+
+    public double ForceNormalize(double value)
+    {
+        return (value - Center) * InvHalf;
+    }
     public double[] Normalize(double[] vals) => [.. vals.Select(Normalize)];
+    public double[] ForceNormalize(double[] vals) => [.. vals.Select(ForceNormalize)];
     public bool TryNormalize(double val, [NotNullWhen(true)] out double? nval)
     {
         try
