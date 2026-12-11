@@ -50,7 +50,7 @@ namespace Calibration.IO.toml
 
         public static void RecommendHelp()
         {
-            Console.WriteLine("Не распознанная команда. Введите -help для списка доступных команд.");
+            Console.WriteLine("Флаг не распознан. Введите -help для списка доступных действий.");
         }
 
         public static Identification ReadId(string path)

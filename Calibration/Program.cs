@@ -16,10 +16,11 @@ internal class Program
     {
         Pressure,
         Temperature,
+        All, 
         Unknown
     }
 
-    private sealed record RunOptions(bool Help, CalibrateType? Type, string? InputFile, string? BaseOutputFile);
+    private sealed record RunOptions(bool Help, CalibrateType Type, string? InputFile, string? BaseOutputFile, bool GenerateCal = false, bool GenerateIni = false);
 
     private const string DefaultInputFile = "Data.toml";
     private const string DefaultOutputSuffix = " Report.toml";
@@ -39,7 +40,10 @@ internal class Program
         }
 
         if (options is null)
+        {
+            IOBase.RecommendHelp();
             return;
+        }
 
         if (options.Help)
         {
@@ -59,83 +63,135 @@ internal class Program
             return;
         }
 
-        bool runAll = options.Type is null;
+        bool runAll = options.Type == CalibrateType.All;
         bool skipTemp = false;
 
         if (runAll || options.Type == CalibrateType.Temperature)
         {
-            string outputFile = runAll
-                ? BuildPrefixedPath(options.BaseOutputFile, "Temperature ")
-                : options.BaseOutputFile;
+            string outputFile = BuildPrefixedPath(options.BaseOutputFile, "Temperature ");
 
-            skipTemp = !RunTemperatureCalibration(options.InputFile, outputFile, !runAll);
+            skipTemp = !RunTemperatureCalibration(options.InputFile, outputFile, !runAll, options.GenerateCal, options.GenerateIni);
         }
 
         if (runAll || options.Type == CalibrateType.Pressure)
         {
-            string outputFile = runAll
-                ? BuildPrefixedPath(options.BaseOutputFile, "Pressure ")
-                : options.BaseOutputFile;
+            string outputFile = BuildPrefixedPath(options.BaseOutputFile, "Pressure ");
 
-            RunPressureCalibration(options.InputFile, outputFile, !runAll || skipTemp);
+            RunPressureCalibration(options.InputFile, outputFile, !runAll || skipTemp, options.GenerateCal, options.GenerateIni);
         }
     }
 
     private static RunOptions? ParseArguments(string[] args)
     {
+        CalibrateType detectedType = CalibrateType.All;
+
+        string? inputFile = null;
+        string? outputFile = null;
+
+        bool generateCal = false;
+        bool generateIni = false;
+
+        int flagsPosition = 0;
+
         if (args.Length == 0)
         {
-            return new RunOptions(false, null, DefaultInputFile, BuildDefaultOutputName(DefaultInputFile));
+            if (!File.Exists(DefaultInputFile))
+                throw new FileErrorException($"Файл не существует: {DefaultInputFile}");
+
+            detectedType = DetectTypeFromFile(DefaultInputFile);
+            (generateCal, generateIni) = DetectFilesFromFile(DefaultInputFile);
+
+            return new RunOptions(
+                false, detectedType, DefaultInputFile, 
+                BuildDefaultOutputName(DefaultInputFile), 
+                generateCal, generateIni
+            );
         }
 
-        string firstArg = args[0];
+        string firstArg = args[0];        
+
+        if (IsHelp(firstArg))
+            return new RunOptions(true, CalibrateType.Unknown, null, null);
 
         if (HasValidExtension(firstArg))
         {
             if (!File.Exists(firstArg))
                 throw new FileErrorException($"Указанный файл не существует: {firstArg}");
 
-            CalibrateType? detectedType = DetectTypeFromFile(firstArg);
-            string outputFile = args.Length > 1 && HasValidExtension(args[1])
-                ? args[1]
-                : BuildDefaultOutputName(firstArg);
+            inputFile = firstArg;
+            flagsPosition = 1;
 
-            return new RunOptions(false, detectedType, firstArg, outputFile);
+            detectedType = DetectTypeFromFile(firstArg);
+            (generateCal, generateIni) = DetectFilesFromFile(firstArg);
+
+            outputFile = BuildDefaultOutputName(firstArg);
+            if (args.Length > 1 && HasValidExtension(args[1]))
+            {
+                outputFile = args[1];
+                flagsPosition = 2;
+            }            
+        }
+        else
+        {
+            if (!File.Exists(DefaultInputFile))
+                throw new FileErrorException($"Файл не существует: {DefaultInputFile}");
+
+            detectedType = DetectTypeFromFile(DefaultInputFile);
+            (generateCal, generateIni) = DetectFilesFromFile(DefaultInputFile);
         }
 
-        bool help = firstArg.ToLowerInvariant() switch
+        CalibrateType flagType;
+        if (args.Length <= flagsPosition + 1)
         {
-            "-h" or "-help" or "\\?" or "-?" or "?" => true,
-            _ => false,
-        };
-
-        if (help && args.Length == 1)
-            return new RunOptions(true, null, null, null);
-        else if (help && args.Length > 1)
-            return null;
-
-        CalibrateType? flagType = firstArg.ToLowerInvariant() switch
+            flagType = detectedType;
+        }
+        else
         {
-            "--temperature" or "-temp" or "-t" => CalibrateType.Temperature,
-            "--pressure" or "-press" or "-p" => CalibrateType.Pressure,
-            _ => CalibrateType.Unknown
-        };
+            bool press = false;
+            bool temp = false;
+            foreach (string arg in args[flagsPosition..])
+            {
+                switch(arg)
+                {
+                    case "--temperature":
+                    case "-temp":
+                    case "-t":
+                        temp = true;
+                        break;
+                    case "--pressure":
+                    case "-press":
+                    case "-p":
+                        press = true;
+                        break;
+                    case "-cal":
+                        generateCal = true;
+                        break;
+                    case "-ini":
+                        generateIni = true;
+                        break;
+                    default:
+                        return null;
+                }
+            }
 
-        if (flagType is null)
-            return new RunOptions(false, flagType, null, null);
+            flagType = (press, temp) switch
+            {
+                (true, false) => CalibrateType.Pressure,
+                (false, true) => CalibrateType.Temperature,
+                (true, true) => CalibrateType.All,
+                (_, _) => detectedType
+            };
 
-        string inputFile = args.Length > 1 && HasValidExtension(args[1])
-            ? args[1]
-            : DefaultInputFile;
+        }
 
-        string flagOutputFile = args.Length > 2 && HasValidExtension(args[2])
-            ? args[2]
-            : BuildDefaultOutputName(inputFile);
+        inputFile ??= DefaultInputFile;
 
-        return new RunOptions(false, flagType, inputFile, flagOutputFile);
+        outputFile ??= BuildDefaultOutputName(inputFile);
+
+        return new RunOptions(false, flagType, inputFile, outputFile, generateCal, generateIni);
     }
 
-    private static CalibrateType? DetectTypeFromFile(string filePath)
+    private static (bool cal, bool ini) DetectFilesFromFile(string filePath)
     {
         TomlTable? root;
 
@@ -146,26 +202,56 @@ internal class Program
         }
         catch
         {
-            return null;
+            return (false, false);
         }
 
-        if (root?.TryGetValue("identification", out object? idObj) == true &&
-            idObj is TomlTable idBlock &&
-            idBlock.TryGetValue("type", out object? typeObj) &&
-            typeObj is string rawType)
+        if (root?.TryGetValue("identification", out object? idObj) == true && idObj is TomlTable idBlock)
         {
-            return rawType.ToLowerInvariant() switch
-            {
-                "p" or "press" or "pressure" => CalibrateType.Pressure,
-                "t" or "temp" or "temperature" => CalibrateType.Temperature,
-                _ => null
-            };
-        }
+            bool hasCal = idBlock.TryGetValue("generate_cal", out object? generate_cal_obj) &&
+                generate_cal_obj is string generate_cal && generate_cal == "true";
 
-        return null;
+            bool hasIni = idBlock.TryGetValue("generate_ini", out object? generate_ini_obj) &&
+                generate_ini_obj is string generate_ini && generate_ini == "true";
+
+            return (hasCal, hasIni);
+        }
+        return (false, false);
     }
 
-    private static bool RunPressureCalibration(string inputFile, string outputFile, bool solo)
+    private static CalibrateType DetectTypeFromFile(string filePath)
+    {
+        TomlTable? root;
+
+        try
+        {
+            string text = File.ReadAllText(filePath);
+            root = TomlSerializer.Deserialize(text, CalibrationTomlContext.Default.TomlTable);
+        }
+        catch
+        {
+            return CalibrateType.All;
+        }
+
+        if (root?.TryGetValue("identification", out object? idObj) == true && idObj is TomlTable idBlock)
+        {
+            bool isPressure = idBlock.TryGetValue("calibrate_pressure", out object? calibrate_pressure_obj) &&
+                calibrate_pressure_obj is string calibrate_pressure && calibrate_pressure == "true";
+
+            bool isTemperature = idBlock.TryGetValue("calibrate_temperature", out object? calibrate_temperature_obj) &&
+                calibrate_temperature_obj is string calibrate_temperature && calibrate_temperature == "true";
+
+
+            return (isPressure, isTemperature) switch
+            {
+                (true, false) => CalibrateType.Pressure,
+                (false, true) => CalibrateType.Temperature,
+                _ => CalibrateType.All
+            };
+        }
+        return CalibrateType.All;
+    }
+
+    private static bool RunPressureCalibration(string inputFile, string outputFile, bool solo, bool generateCal, bool generateIni)
     {
         PressureData? pressureData = null;
         Identification? id = null;
@@ -195,7 +281,7 @@ internal class Program
         }        
     }
 
-    private static bool RunTemperatureCalibration(string inputFile, string outputFile, bool solo)
+    private static bool RunTemperatureCalibration(string inputFile, string outputFile, bool solo, bool generateCal, bool generateIni)
     {
         TemperatureData? temperatureData = null;
         Identification? id = null;
@@ -257,4 +343,12 @@ internal class Program
         (fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase) ||
          fileName.EndsWith(".toml", StringComparison.OrdinalIgnoreCase) ||
         fileName.EndsWith(".calib", StringComparison.OrdinalIgnoreCase));
+
+    private static bool IsHelp(string? arg) => 
+        !string.IsNullOrWhiteSpace(arg) && arg.ToLowerInvariant() switch
+        {
+            "-h" or "-help" or "\\?" or "-?" or "?" => true,
+            _ => false,
+        };
+
 }
