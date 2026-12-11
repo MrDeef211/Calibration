@@ -1,6 +1,7 @@
 ﻿using Core.Model;
 using Core.Model.Data;
 using Core.Model.Data.Pressure;
+using Core.Model.Data.Temperature;
 using Core.Model.Exceptions;
 using Core.Model.Reports;
 using System.Globalization;
@@ -47,6 +48,7 @@ namespace Calibration.IO.toml
             double[] p_adc = new double[dataLines.Length];
             double[] t_adc = new double[dataLines.Length];
             double[] p_ref = new double[dataLines.Length];
+            double[] t_ref = new double[dataLines.Length];
             int[] indexes = new int[dataLines.Length];
             int calibratedPoints = 0;
 
@@ -55,7 +57,8 @@ namespace Calibration.IO.toml
             int? calibColumn = null;
             int? adc_pColumn = null;
             int? adc_tColumn = null;
-            int? refColumn = null;
+            int? refPColumn = null;
+            int? refTColumn = null;
 
             for (int i = 0; i < headers.Length; i++)
             {
@@ -64,7 +67,8 @@ namespace Calibration.IO.toml
                     case "callib": calibColumn = i; break;
                     case "adc_p": adc_pColumn = i; break;
                     case "adc_tp": adc_tColumn = i; break;
-                    case "reference_p": refColumn = i; break;
+                    case "reference_p": refPColumn = i; break;
+                    case "reference_t": refTColumn = i; break;
                 }
             }
 
@@ -72,8 +76,10 @@ namespace Calibration.IO.toml
                 throw new DataErrorException("Отсутствует столбец с АЦП давления (adc_p)");
             if (adc_tColumn == null)
                 throw new DataErrorException("Отсутствует столбец с АЦП термокомпинсации (adc_tp)");
-            if (refColumn == null)
+            if (refPColumn == null)
                 throw new DataErrorException("Отсутствует столбец с эталонным давлением (reference_p)");
+            if (refTColumn == null)
+                throw new DataErrorException("Отсутствует столбец с эталонной температурой (reference_t)");
 
 
             int index = 0;
@@ -95,13 +101,18 @@ namespace Calibration.IO.toml
                 else
                     break;
 
-                if (double.TryParse(cells[adc_tColumn.Value], out double t))
-                    t_adc[index] = t;
+                if (double.TryParse(cells[adc_tColumn.Value], out double t1))
+                    t_adc[index] = t1;
                 else
                     break;
 
-                if (double.TryParse(cells[refColumn.Value], out double p2))
+                if (double.TryParse(cells[refPColumn.Value], out double p2))
                     p_ref[index] = p2;
+                else
+                    break;
+
+                if (double.TryParse(cells[refTColumn.Value], out double t2))
+                    t_ref[index] = t2;
                 else
                     break;
 
@@ -113,6 +124,7 @@ namespace Calibration.IO.toml
                 Array.Resize(ref p_adc, index);
                 Array.Resize(ref t_adc, index);
                 Array.Resize(ref p_ref, index);
+                Array.Resize(ref t_ref, index);
             }
 
             if (calibratedPoints == 0)
@@ -137,26 +149,60 @@ namespace Calibration.IO.toml
             }
             catch { }
 
-            var pressureData = new PressureData(
-                normalize,
-                (int)(long)paramsBlock["polynomial_degree_p"],
-                (int)(long)paramsBlock["polynomial_degree_t"],
-                indexes,
-                (string)paramsBlock["unit_p"],
-                (string)paramsBlock["unit_t"],
-                p_adc,
-                t_adc,
-                p_ref,
-                [.. adc_range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                check_grid,
-                Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
-                Convert.ToDouble(paramsBlock["max_error_pct_limit"], CultureInfo.InvariantCulture),
-                Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
-                Convert.ToDouble(paramsBlock["rms_error_pct_limit"], CultureInfo.InvariantCulture)
-            );
+            double temperatureCoefficient = paramsBlock.GetDouble("temperature_coefficient", 0.002);
+
+            PressureData pressureData;
+
+            if (paramsBlock.TryGetDouble("accuracy_class", out double? accuracy_class))
+            {
+                double reference_accuracy = paramsBlock.GetDouble("reference_accuracy");
+                pressureData = new PressureData(
+                    normalize,
+                    (int)(long)paramsBlock["polynomial_degree_p"],
+                    (int)(long)paramsBlock["polynomial_degree_t"],
+                    indexes,
+                    (string)paramsBlock["unit_p"],
+                    (string)paramsBlock["unit_t"],
+                    p_adc,
+                    t_adc,
+                    p_ref,
+                    t_ref,
+                    [.. adc_range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    check_grid,
+                    accuracy_class.Value,
+                    reference_accuracy,
+                    temperatureCoefficient
+                );
+            }
+            else
+            {
+                pressureData = new PressureData(
+                    normalize,
+                    (int)(long)paramsBlock["polynomial_degree_p"],
+                    (int)(long)paramsBlock["polynomial_degree_t"],
+                    indexes,
+                    (string)paramsBlock["unit_p"],
+                    (string)paramsBlock["unit_t"],
+                    p_adc,
+                    t_adc,
+                    p_ref,
+                    t_ref,
+                    [.. adc_range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    check_grid,
+                    Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
+                    Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
+                    Convert.ToDouble(paramsBlock["std_dev_limit"], CultureInfo.InvariantCulture),
+                    Convert.ToDouble(paramsBlock["mean_error_limit"], CultureInfo.InvariantCulture),
+                    Convert.ToDouble(paramsBlock["max_error_pct_limit"], CultureInfo.InvariantCulture),
+                    temperatureCoefficient
+                );
+            }
 
             return pressureData;
         }
@@ -165,7 +211,7 @@ namespace Calibration.IO.toml
 
         #region Запись
 
-        public static void Write(Identification? id, PressureData? data, Exception ex, string path)
+        public static void Write(Identification? id, Exception error, string path)
         {
             var doc = new DocumentSyntax();
 
@@ -185,36 +231,46 @@ namespace Calibration.IO.toml
                 doc.Tables.Add(idTable);
             }
 
-            if (data != null)
+            var resultTable = new TableSyntax("result");
+            resultTable.AddLeadingTriviaNewLine();
+            AddKeyValue(resultTable, "status", new StringValueSyntax(FormatStatus(false)));
+            AddKeyValue(resultTable, "error_info", new StringValueSyntax(error.Message));
+            doc.Tables.Add(resultTable);
+
+            string tomlText = doc.ToString();
+
+            const string header =
+                "#                ПРОТОКОЛ КАЛИБРОВКИ ДАВЛЕНИЯ С ОШИБКОЙ\n" +
+                "#==============================================================================\n";
+
+            File.WriteAllText(path, header + tomlText);
+            Console.WriteLine(header + tomlText);
+        }
+
+        public static void Write(Identification? id, string error, string path)
+        {
+            var doc = new DocumentSyntax();
+
+            if (id != null)
             {
-                var paramsTable = new TableSyntax("model_parameters_pressure");
-                paramsTable.AddLeadingTriviaNewLine();
+                var idTable = new TableSyntax("identification");
+                idTable.AddLeadingTriviaNewLine();
 
-                AddKeyValue(paramsTable, "method", new StringValueSyntax("Direct QR"), "Метод калибровки");
-                AddKeyValue(paramsTable, "unit_p", new StringValueSyntax(data.Unit_p), "Единица измерения давления");
-                AddKeyValue(paramsTable, "unit_t", new StringValueSyntax(data.Unit_t), "Единица измерения температуры");
-                AddKeyValue(paramsTable, "normalize", new StringValueSyntax(data.Normalize ? "true" : "false"), "Присутствует нормализация");
-                AddKeyValue(paramsTable, "polynomial_degree_p", new IntegerValueSyntax(data.P_Pow), "Степень полинома по давлению");
-                AddKeyValue(paramsTable, "polynomial_degree_t", new IntegerValueSyntax(data.T_Pow), "Степень полинома по температуре");
+                AddKeyValue(idTable, "timestamp", new StringValueSyntax(id.TimeStamp.ToString("yyyy-MM-ddTHH:mm:ss")), "Время калибровки");
+                AddKeyValue(idTable, "model", new StringValueSyntax(id.Model), "Модель прибора");
+                AddKeyValue(idTable, "serial_number", new StringValueSyntax(id.SerialNumber), "Серийный номер");
+                AddKeyValue(idTable, "software_version", new StringValueSyntax(id.SoftwareVersion), "Версия ПО");
+                AddKeyValue(idTable, "stand_id", new StringValueSyntax(id.StandId), "Идентификатор стенда");
+                AddKeyValue(idTable, "user", new StringValueSyntax(id.User), "Пользователь");
+                AddKeyValue(idTable, "type", new StringValueSyntax("Pressure"), "Тип калибровки");
 
-                AddKeyValue(paramsTable, "range_p", CreateArray(data.Range_p), "Диапазон давления");
-                AddKeyValue(paramsTable, "range_t", CreateArray(data.Range_t), "Диапазон температуры");
-                AddKeyValue(paramsTable, "adc_range_p", CreateArray(data.Adc_Range_p), "Диапазон АЦП давления");
-                AddKeyValue(paramsTable, "adc_range_t", CreateArray(data.Adc_Range_t), "Диапазон АЦП температуры");
-                AddKeyValue(paramsTable, "check_grid", CreateArray(data.CheckGrid), "Сетка проверки монотонности");
-
-                AddKeyValue(paramsTable, "max_error_limit", new FloatValueSyntax(data.LimitMaxError), "Допуск макс. погрешности");
-                AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск СКО");
-                AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск макс. приведённой погрешности");
-                AddKeyValue(paramsTable, "rms_error_pct_limit", new FloatValueSyntax(data.LimitStandardRelativeError), "Допуск приведённого СКО");
-
-                doc.Tables.Add(paramsTable);
+                doc.Tables.Add(idTable);
             }
 
             var resultTable = new TableSyntax("result");
             resultTable.AddLeadingTriviaNewLine();
             AddKeyValue(resultTable, "status", new StringValueSyntax(FormatStatus(false)));
-            AddKeyValue(resultTable, "error_info", new StringValueSyntax(ex.Message));
+            AddKeyValue(resultTable, "error_info", new StringValueSyntax(error));
             doc.Tables.Add(resultTable);
 
             string tomlText = doc.ToString();
@@ -257,10 +313,12 @@ namespace Calibration.IO.toml
             AddKeyValue(paramsTable, "adc_range_p", CreateArray(data.Adc_Range_p), "Диапазон АЦП давления");
             AddKeyValue(paramsTable, "adc_range_t", CreateArray(data.Adc_Range_t), "Диапазон АЦП температуры");
             AddKeyValue(paramsTable, "check_grid", CreateArray(data.CheckGrid), "Сетка проверки монотонности");
+            AddKeyValue(paramsTable, "temperature_coefficient", new FloatValueSyntax(data.TemperatureCoefficient), "Коэффициент температурного дрейфа для расчёта порога погрешности на разных температурах, %");
             AddKeyValue(paramsTable, "max_error_limit", new FloatValueSyntax(data.LimitMaxError), "Допуск макс. погрешности");
-            AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск СКО");
-            AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск макс. приведённой погрешности");
-            AddKeyValue(paramsTable, "rms_error_pct_limit", new FloatValueSyntax(data.LimitStandardRelativeError), "Допуск приведённого СКО");
+            AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск общей среднеквадратичной погрешности");
+            AddKeyValue(paramsTable, "std_dev_limit", new FloatValueSyntax(data.LimitStandardDeviation), "Допуск случайного разброса/шума");
+            AddKeyValue(paramsTable, "mean_error_limit", new FloatValueSyntax(data.LimitMeanError), "Допуск систематического сдвига");
+            AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск приведённой погрешности, %");            
             doc.Tables.Add(paramsTable);
 
 
@@ -278,9 +336,10 @@ namespace Calibration.IO.toml
             AddKeyValue(calibTable, "status", new StringValueSyntax(FormatStatus(calibOk)));
             AddKeyValue(calibTable, "error_info", new StringValueSyntax(calibError));
             AddKeyValue(calibTable, "max_error", new FloatValueSyntax(result.Errors.CalibrationMaxError), "Максимальная погрешность");
-            AddKeyValue(calibTable, "rms_error", new FloatValueSyntax(result.Errors.CalibrationStandardError), "СКО");
+            AddKeyValue(calibTable, "rms_error", new FloatValueSyntax(result.Errors.CalibrationStandardError), "Общая среднеквадратичная погрешность");
+            AddKeyValue(calibTable, "std_dev", new FloatValueSyntax(result.Errors.CalibrationStandardDeviation), "Среднеквадратичный случайный разброс погрешностей");
+            AddKeyValue(calibTable, "mean_error", new FloatValueSyntax(result.Errors.CalibrationMeanError), "Систематический сдвиг");
             AddKeyValue(calibTable, "max_error_pct", new FloatValueSyntax(result.Errors.CalibrationMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
-            AddKeyValue(calibTable, "rms_error_pct", new FloatValueSyntax(result.Errors.CalibrationStandardRelativeError * 100), "приведённое СКО, %");
             doc.Tables.Add(calibTable);
 
             // [metrology_test_result]
@@ -289,9 +348,10 @@ namespace Calibration.IO.toml
             AddKeyValue(testTable, "status", new StringValueSyntax(FormatStatus(testOk)));
             AddKeyValue(testTable, "error_info", new StringValueSyntax(testError));
             AddKeyValue(testTable, "max_error", new FloatValueSyntax(result.Errors.TestMaxError), "Максимальная погрешность");
-            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.Errors.TestStandardError), "СКО");
+            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.Errors.TestStandardError), "Общая среднеквадратичная погрешность");
+            AddKeyValue(testTable, "std_dev", new FloatValueSyntax(result.Errors.TestStandardDeviation), "Среднеквадратичный случайный разброс погрешностей");
+            AddKeyValue(testTable, "mean_error", new FloatValueSyntax(result.Errors.TestMeanError), "Систематический сдвиг");
             AddKeyValue(testTable, "max_error_pct", new FloatValueSyntax(result.Errors.TestMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
-            AddKeyValue(testTable, "rms_error_pct", new FloatValueSyntax(result.Errors.TestRelativeStandardError * 100), "приведённое СКО, %");
             doc.Tables.Add(testTable);
 
             // [math_stability]
@@ -460,10 +520,13 @@ namespace Calibration.IO.toml
         {
             var lines = new List<string>
             {
-                "callib;   adc_p     ;    adc_tp   ; reference_p ;   value_p   ;  abs.error_p"
+                "callib;   adc_p     ;    adc_tp   ; reference_p ;   value_p   ;    error_p    ;  norm_error_limit" 
             };
             for (int i = 0; i < data.P_Adc.Length; i++)
             {
+                double norm_error_limit = 
+                    data.LimitMaxError 
+                    + Math.Abs(data.T_Values[i]) * data.TemperatureCoefficient * (data.Range_p[1] - data.Range_p[0]) / 100;
                 bool isCalib = data.CalibrationIndexes.Contains(i);
                 lines.Add(
                     $"{(isCalib ? "true" : ""),-6};   " +
@@ -471,7 +534,8 @@ namespace Calibration.IO.toml
                     $"{data.T_Adc[i],-10:F3};   " +
                     $"{data.P_Values[i],-10:F3};   " +
                     $"{result.P[i],-10:F3};   " +
-                    $"{result.DP[i]:F6}");
+                    $"{result.DP[i],-12:F6};    " +
+                    $"{norm_error_limit:F6}"); 
             }
             lines.Add("");
             return string.Join("\n", lines);

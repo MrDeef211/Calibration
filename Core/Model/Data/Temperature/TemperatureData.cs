@@ -60,10 +60,26 @@
                 field = value;
             }
         }
+        /// <summary>
+        /// Порог максимальной погрешности
+        /// </summary>
         public double LimitMaxError { get; init; }
-        public double LimitMaxRelativeError { get; init; }
+        /// <summary>
+        /// Порог среднеквадратичной погрешности
+        /// </summary>
         public double LimitStandardError { get; init; }
-        public double LimitStandardRelativeError { get; init; }
+        /// <summary>
+        /// Порог среднеквадратичного разброса погрешности
+        /// </summary>
+        public double LimitStandardDeviation { get; init; }
+        /// <summary>
+        /// Порог систематического сдвига
+        /// </summary>
+        public double LimitMeanError { get; init; }
+        /// <summary>
+        /// Порог максимальной приведённой погрешности в процентах
+        /// </summary>
+        public double LimitMaxRelativeError { get; init; }
         public IEnumerable<double> Calibration_T_Adc => CalibrationIndexes.Select(index => T_Adc[index]);
         public IEnumerable<double> Calibration_P_Values => CalibrationIndexes.Select(index => T_Values[index]);
         public int CalibrationCount => CalibrationIndexes.Length;
@@ -80,9 +96,10 @@
             double[] adc_Range_t,
             int checkCount,
             double limitMaxError,
-            double limitMaxRelativeError,
             double limitStandardError,
-            double limitStandardRelativeError)
+            double limitStandardDeviation,
+            double limitMeanError,
+            double limitMaxRelativeError)
         {
             Normalize = normalize;
             T_Pow = pow;
@@ -94,9 +111,41 @@
             Adc_Range_t = adc_Range_t;
             CheckCount = checkCount;
             LimitMaxError = limitMaxError;
-            LimitMaxRelativeError = limitMaxRelativeError;
             LimitStandardError = limitStandardError;
-            LimitStandardRelativeError = limitStandardRelativeError;
+            LimitStandardDeviation = limitStandardDeviation;
+            LimitMeanError = limitMeanError;
+            LimitMaxRelativeError = limitMaxRelativeError;
+        }
+
+        public TemperatureData(
+            bool normalize,
+            int pow,
+            int[] calibrationIndexes,
+            string unit_t,
+            double[] adc,
+            double[] values,
+            double[] range_t,
+            double[] adc_range_t,
+            int checkCount,
+            double accuracyClass,
+            double referenceAccuracyClass = 0)
+        {
+            Normalize = normalize;
+            T_Pow = pow;
+            CalibrationIndexes = calibrationIndexes;
+            Unit_t = unit_t;
+            T_Adc = adc;
+            T_Values = values;
+            Range_t = range_t;
+            Adc_Range_t = adc_range_t;
+            CheckCount = checkCount;
+            double y = Math.Sqrt(accuracyClass * accuracyClass - referenceAccuracyClass * referenceAccuracyClass);
+            double k = (adc_range_t[1] - adc_range_t[0]) / 100;
+            LimitMaxError = 0.8 * y * k;
+            LimitStandardError = LimitMaxError / 3;
+            LimitStandardDeviation = LimitStandardError * 0.75;
+            LimitMeanError = LimitStandardError * 0.5;
+            LimitMaxRelativeError = y * 0.8;
         }
 
         public TemperatureData()
@@ -111,9 +160,10 @@
             Adc_Range_t = [];
             CheckCount = 0;
             LimitMaxError = 0;
-            LimitMaxRelativeError = 0;
             LimitStandardError = 0;
-            LimitStandardRelativeError = 0;
+            LimitStandardDeviation = 0;
+            LimitMeanError = 0;
+            LimitMaxRelativeError = 0;
         }
     }
 }

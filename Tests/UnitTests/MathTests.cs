@@ -29,7 +29,7 @@ namespace Tests.UnitTests
         {
             double[] a = [double.NaN, 5, double.NegativeInfinity, double.PositiveInfinity];
 
-            Assert.Equal(5, MathTool.GetStandardDeviation(a));
+            Assert.Equal(5, MathTool.GetRMS(a));
         }
 
     }

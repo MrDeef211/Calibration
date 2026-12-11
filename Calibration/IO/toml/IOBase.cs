@@ -1,7 +1,9 @@
 ﻿using Core.Model.Data;
 using Core.Model.Exceptions;
 using System.Collections;
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Serialization;
@@ -208,6 +210,26 @@ namespace Calibration.IO.toml
             if (comment != null)
                 item.AddTrailingComment(comment);
             table.Items.Add(item);
+        }
+    }
+
+    public static partial class ExceptionParser
+    {
+
+        [GeneratedRegex("^The given key '(?<key>.+)' was not present in the dictionary\\.$")]
+        private static partial Regex KeyRegex();
+
+        public static string? ExtractMissingKey(string message)
+        {
+            var match = KeyRegex().Match(message);
+            return match.Success ? match.Groups["key"].Value : null;
+        }
+
+        public static bool TryExtractMissingKey(string message, [NotNullWhen(true)] out string? key)
+        {
+            var match = KeyRegex().Match(message);
+            key = match.Success ? match.Groups["key"].Value : null;
+            return match.Success;
         }
     }
 

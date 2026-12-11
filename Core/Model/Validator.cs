@@ -6,41 +6,127 @@ namespace Core.Model
 {
     public static class PressureValidator
     {
-        public static bool CheckCalibrationError(PressureData data, PressureCalibrationResult result, out string errors)
+        public static bool CheckCalibrationError(
+    PressureData data,
+    PressureCalibrationResult result,
+    out string errors)
         {
             var errorsList = new List<string>();
-            if (result.Errors.CalibrationMaxError > data.LimitMaxError)
-                errorsList.Add("Максимальная погрешность больше допустимой");
+
+            var maxAbsOk = true;
+            var maxRelOk = true;
+            string? maxAbsDetails = null;
+            string? maxRelDetails = null;
+
+            foreach (var index in data.CalibrationIndexes)
+            {
+                var temperatureC = data.T_Values[index];
+
+                var allowedAbs = GetAllowedAbsoluteError(data, temperatureC);
+                var absError = Math.Abs(result.DP[index]);
+
+                if (absError > allowedAbs && maxAbsOk)
+                {
+                    maxAbsOk = false;
+                    maxAbsDetails =
+                        $" (точка {index}: погрешность {absError:G}, допуск {allowedAbs:G})";
+                }
+
+                var allowedRelPercent = GetAllowedRelativePercent(data, temperatureC);
+                var relErrorPercent = Math.Abs(result.EP[index]) * 100.0;
+
+                if (relErrorPercent > allowedRelPercent && maxRelOk)
+                {
+                    maxRelOk = false;
+                    maxRelDetails =
+                        $" (точка {index}: погрешность {relErrorPercent:G} %, допуск {allowedRelPercent:G} %)";
+                }
+
+                if (!maxAbsOk && !maxRelOk)
+                    break;
+            }
+
+            if (!maxAbsOk)
+                errorsList.Add("Абсолютная погрешность больше допустимой " + maxAbsDetails);
+
             if (result.Errors.CalibrationStandardError > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-            if (result.Errors.CalibrationMaxRelativeError * 100 > data.LimitMaxRelativeError)
-                errorsList.Add("Максимальная приведённая погрешность больше допустимой");
-            if (result.Errors.CalibrationStandardRelativeError * 100 > data.LimitStandardRelativeError)
-                errorsList.Add("Среднеквадратичная приведённая погрешность больше допустимой");
 
-            if (errorsList.Count == 0)
-                errors = "Ошибок нет";
-            else
-                errors = string.Join(", ", errorsList);
+            if (result.Errors.CalibrationStandardDeviation > data.LimitStandardDeviation)
+                errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
+
+            if (result.Errors.CalibrationMeanError > data.LimitMeanError)
+                errorsList.Add("Систематический сдвиг больше допустимого");
+
+            if (!maxRelOk)
+                errorsList.Add("Приведённая погрешность больше допустимой " + maxRelDetails);
+
+            errors = errorsList.Count == 0
+                ? "Ошибок нет"
+                : string.Join(", ", errorsList);
+
             return errorsList.Count == 0;
         }
 
-        public static bool CheckTestError(PressureData data, PressureCalibrationResult result, out string errors)
+        public static bool CheckTestError(
+            PressureData data,
+            PressureCalibrationResult result,
+            out string errors)
         {
             var errorsList = new List<string>();
-            if (result.Errors.TestMaxError > data.LimitMaxError)
-                errorsList.Add("Максимальная погрешность больше допустимой");
+
+            var maxAbsOk = true;
+            var maxRelOk = true;
+            string? maxAbsDetails = null;
+            string? maxRelDetails = null;
+
+            for (var index = 0; index < result.DP.Length; index++)
+            {
+                var temperatureC = data.T_Values[index];
+
+                var allowedAbs = GetAllowedAbsoluteError(data, temperatureC);
+                var absError = Math.Abs(result.DP[index]);
+
+                if (absError > allowedAbs && maxAbsOk)
+                {
+                    maxAbsOk = false;
+                    maxAbsDetails =
+                        $" (точка {index}: погрешность {absError:G}, допуск {allowedAbs:G})";
+                }
+
+                var allowedRelPercent = GetAllowedRelativePercent(data, temperatureC);
+                var relErrorPercent = Math.Abs(result.EP[index]) * 100.0;
+
+                if (relErrorPercent > allowedRelPercent && maxRelOk)
+                {
+                    maxRelOk = false;
+                    maxRelDetails =
+                        $" (точка {index}: погрешность {relErrorPercent:G} %, допуск {allowedRelPercent:G} %)";
+                }
+
+                if (!maxAbsOk && !maxRelOk)
+                    break;
+            }
+
+            if (!maxAbsOk)
+                errorsList.Add("Абсолютная погрешность больше допустимой " + maxAbsDetails);
+
             if (result.Errors.TestStandardError > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-            if (result.Errors.TestMaxRelativeError * 100 > data.LimitMaxRelativeError)
-                errorsList.Add("Максимальная приведённая погрешность больше допустимой");
-            if (result.Errors.TestRelativeStandardError * 100 > data.LimitStandardRelativeError)
-                errorsList.Add("Среднеквадратичная приведённая погрешность больше допустимой");
 
-            if (errorsList.Count == 0)
-                errors = "Ошибок нет";
-            else
-                errors = string.Join(", ", errorsList);
+            if (result.Errors.TestStandardDeviation > data.LimitStandardDeviation)
+                errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
+
+            if (result.Errors.TestMeanError > data.LimitMeanError)
+                errorsList.Add("Систематический сдвиг больше допустимого");
+
+            if (!maxRelOk)
+                errorsList.Add("Приведённая погрешность больше допустимой " + maxRelDetails);
+
+            errors = errorsList.Count == 0
+                ? "Ошибок нет"
+                : string.Join(", ", errorsList);
+
             return errorsList.Count == 0;
         }
 
@@ -63,6 +149,21 @@ namespace Core.Model
                 errors = string.Join(", ", errorsList);
             return errorsList.Count == 0;
         }
+
+        private static double GetAllowedAbsoluteError(PressureData data, double temperatureC)
+        {
+            var pressureSpan = data.Range_p[1] - data.Range_p[0];
+            var tempRelativePercent = data.TemperatureCoefficient * Math.Abs(temperatureC);
+
+            return data.LimitMaxError
+                   + tempRelativePercent / 100.0 * pressureSpan;
+        }
+
+        private static double GetAllowedRelativePercent(PressureData data, double temperatureC)
+        {
+            return data.LimitMaxRelativeError
+                   + data.TemperatureCoefficient * Math.Abs(temperatureC);
+        }
     }
 
 
@@ -75,10 +176,12 @@ namespace Core.Model
                 errorsList.Add("Максимальная погрешность больше допустимой");
             if (result.Errors.CalibrationStandardError > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
+            if (result.Errors.CalibrationStandardDeviation > data.LimitStandardDeviation)
+                errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
+            if (result.Errors.CalibrationMeanError > data.LimitMeanError)
+                errorsList.Add("Систематический сдвиг больше допустимого");
             if (result.Errors.CalibrationMaxRelativeError * 100 > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
-            if (result.Errors.CalibrationStandardRelativeError * 100 > data.LimitStandardRelativeError)
-                errorsList.Add("Среднеквадратичная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)
                 errors = "Ошибок нет";
@@ -94,10 +197,12 @@ namespace Core.Model
                 errorsList.Add("Максимальная погрешность больше допустимой");
             if (result.Errors.TestStandardError > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
+            if (result.Errors.TestStandardDeviation > data.LimitStandardDeviation)
+                errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
+            if (result.Errors.TestMeanError > data.LimitMeanError)
+                errorsList.Add("Систематический сдвиг больше допустимого");
             if (result.Errors.TestMaxRelativeError * 100 > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
-            if (result.Errors.TestRelativeStandardError * 100 > data.LimitStandardRelativeError)
-                errorsList.Add("Среднеквадратичная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)
                 errors = "Ошибок нет";
@@ -105,7 +210,6 @@ namespace Core.Model
                 errors = string.Join(", ", errorsList);
             return errorsList.Count == 0;
         }
-
 
         public static bool CheckMathError(TemperatureData data, TemperatureCalibrationResult result, out string errors)
         {

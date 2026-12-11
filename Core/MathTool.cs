@@ -105,7 +105,7 @@ public static class MathTool
         return P;
     }
 
-    public static double GetStandardDeviation(double[] deviations)
+    public static double GetRMS(double[] deviations)
     {
         double deviation = 0;
         int deviasionCount = 0;
@@ -114,6 +114,22 @@ public static class MathTool
             if (!double.IsFinite(dev))
                 continue;
             deviation += dev * dev;
+            deviasionCount++;
+        }
+        deviation /= deviasionCount;
+        return Math.Sqrt(deviation);
+    }
+
+    public static double GetSTD(double[] deviations)
+    {
+        double deviation = 0;
+        int deviasionCount = 0;
+        double avg = deviations.Where(d => double.IsFinite(d)).Average();
+        foreach (var dev in deviations)
+        {
+            if (!double.IsFinite(dev))
+                continue;
+            deviation += (avg - dev) * (avg - dev);
             deviasionCount++;
         }
         deviation /= deviasionCount;

@@ -46,7 +46,7 @@ internal class Program
         catch (Exception ex)
         {
             string fallbackName = args.Length > 0 ? args[0] : DefaultInputFile;
-            Pressure.Write(null, null, ex, BuildErrorPath(fallbackName));
+            Pressure.Write(null, ex, BuildErrorPath(fallbackName));
             return;
         }
 
@@ -324,9 +324,17 @@ internal class Program
             Pressure.Write(id, data, result, recommendations, outputFile);
             return true;
         }
+        catch (KeyNotFoundException ex)
+        when (ExceptionParser.TryExtractMissingKey(ex.Message, out string? key))
+        {
+            string message = $"Файл не содержит блока или файла {key}";
+            Pressure.Write(id, message, BuildErrorPath(outputFile));
+            result = null;
+            return false;
+        }
         catch (Exception ex)
         {
-            Pressure.Write(id, data, ex, BuildErrorPath(outputFile));
+            Pressure.Write(id, ex, BuildErrorPath(outputFile));
             result = null;
             return false;
         }        
@@ -361,10 +369,17 @@ internal class Program
             Temperature.Write(id, data, result, outputFile);
             return true;
         }
+        catch (KeyNotFoundException ex)
+        when (ExceptionParser.TryExtractMissingKey(ex.Message, out string? key))
+        {
+            string message = $"Файл не содержит блока или файла {key}";
+            Temperature.Write(id, message, BuildErrorPath(outputFile));
+            result = null;
+            return false;
+        }
         catch (Exception ex)
         {
-            Temperature.Write(id, data, ex, BuildErrorPath(outputFile));
-            data = null;
+            Temperature.Write(id, ex, BuildErrorPath(outputFile));
             result = null;
             return false;
         }

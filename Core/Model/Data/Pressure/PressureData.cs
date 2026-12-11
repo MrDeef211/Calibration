@@ -37,7 +37,26 @@
                 field = value;
             }
         }
-        public double[] P_Values { get; init; }
+        public double[] P_Values
+        {
+            get;
+            init
+            {
+                if (value.Length < 1)
+                    throw new ArgumentException("Массив P_Values должен содержать не менее 1 элемента.", nameof(P_Values));
+                field = value;
+            }
+        }
+        public double[] T_Values
+        {
+            get;
+            init
+            {
+                if (value.Length < 1)
+                    throw new ArgumentException("Массив T_Values должен содержать не менее 1 элемента.", nameof(T_Values));
+                field = value;
+            }
+        }
         public double[] Range_p
         {
             get;
@@ -98,10 +117,30 @@
                 field = value;
             }
         }
+        /// <summary>
+        /// Порог максимальной погрешности
+        /// </summary>
         public double LimitMaxError { get; init; }
-        public double LimitMaxRelativeError { get; init; }
+        /// <summary>
+        /// Порог среднеквадратичной погрешности
+        /// </summary>
         public double LimitStandardError { get; init; }
-        public double LimitStandardRelativeError { get; init; }
+        /// <summary>
+        /// Порог среднеквадратичного разброса погрешности
+        /// </summary>
+        public double LimitStandardDeviation { get; init; }
+        /// <summary>
+        /// Порог систематического сдвига
+        /// </summary>
+        public double LimitMeanError { get; init; }
+        /// <summary>
+        /// Порог максимальной приведённой погрешности в процентах
+        /// </summary>
+        public double LimitMaxRelativeError { get; init; }
+        /// <summary>
+        /// Коэффициент температурного дрейфа для расчёта порога погрешности на разных температурах
+        /// </summary>
+        public double TemperatureCoefficient { get; init; }
         public IEnumerable<double> Calibration_P_Adc => CalibrationIndexes.Select(index => P_Adc[index]);
         public IEnumerable<double> Calibration_T_Adc => CalibrationIndexes.Select(index => T_Adc[index]);
         public IEnumerable<double> Calibration_P_Values => CalibrationIndexes.Select(index => P_Values[index]);
@@ -117,16 +156,19 @@
             string unit_t,
             double[] p_adc,
             double[] t_adc,
-            double[] refer,
+            double[] refer_p,
+            double[] refer_t,
             double[] adc_range_p,
             double[] adc_range_t,
             double[] range_p,
             double[] range_t,
             int[] checkGrid,
             double limitMaxError,
-            double limitMaxRelativeError,
             double limitStandardError,
-            double limitStandardRelativeError)
+            double limitStandardDeviation,
+            double limitMeanError,
+            double limitMaxRelativeError,
+            double temperatureCoefficient = 0.002)
         {
             Normalize = normalize;
             P_Pow = p_pow;
@@ -136,16 +178,64 @@
             Unit_t = unit_t;
             P_Adc = p_adc;
             T_Adc = t_adc;
-            P_Values = refer;
+            P_Values = refer_p;
+            T_Values = refer_t;
             Adc_Range_p = adc_range_p;
             Adc_Range_t = adc_range_t;
             Range_p = range_p;
             Range_t = range_t;
             CheckGrid = checkGrid;
             LimitMaxError = limitMaxError;
-            LimitMaxRelativeError = limitMaxRelativeError;
             LimitStandardError = limitStandardError;
-            LimitStandardRelativeError = limitStandardRelativeError;
+            LimitStandardDeviation = limitStandardDeviation;
+            LimitMeanError = limitMeanError;
+            LimitMaxRelativeError = limitMaxRelativeError;
+            TemperatureCoefficient = temperatureCoefficient;
+        }
+
+        public PressureData(
+            bool normalize,
+            int p_pow,
+            int t_pow,
+            int[] calibrationIndexes,
+            string unit_p,
+            string unit_t,
+            double[] p_adc,
+            double[] t_adc,
+            double[] refer_p,
+            double[] refer_t,
+            double[] adc_range_p,
+            double[] adc_range_t,
+            double[] range_p,
+            double[] range_t,
+            int[] checkGrid,
+            double accuracyClass,
+            double referenceAccuracyClass = 0,
+            double temperatureCoefficient = 0.002)
+        {
+            Normalize = normalize;
+            P_Pow = p_pow;
+            T_Pow = t_pow;
+            CalibrationIndexes = calibrationIndexes;
+            Unit_p = unit_p;
+            Unit_t = unit_t;
+            P_Adc = p_adc;
+            T_Adc = t_adc;
+            P_Values = refer_p;
+            T_Values = refer_t;
+            Adc_Range_p = adc_range_p;
+            Adc_Range_t = adc_range_t;
+            Range_p = range_p;
+            Range_t = range_t;
+            CheckGrid = checkGrid;
+            double y = Math.Sqrt(accuracyClass * accuracyClass - referenceAccuracyClass * referenceAccuracyClass);
+            double k = (range_p[1] - range_p[0]) / 100;
+            LimitMaxError = 0.8 * y * k;
+            LimitStandardError = LimitMaxError / 3;
+            LimitStandardDeviation = LimitStandardError * 0.75;
+            LimitMeanError = LimitStandardError * 0.5;
+            LimitMaxRelativeError = y * 0.8;
+            TemperatureCoefficient = temperatureCoefficient;
         }
 
         public PressureData()
@@ -159,15 +249,17 @@
             P_Adc = [0, 1, 2, 3];
             T_Adc = [0, 1, 2, 3];
             P_Values = [0];
+            T_Values = [0];
             Adc_Range_p = [0, 100];
             Adc_Range_t = [0, 100];
             Range_p = [0, 100];
             Range_t = [0, 100];
             CheckGrid = [100, 100];
             LimitMaxError = 0;
-            LimitMaxRelativeError = 0;
             LimitStandardError = 0;
-            LimitStandardRelativeError = 0;
+            LimitStandardDeviation = 0;
+            LimitMeanError = 0;
+            LimitMaxRelativeError = 0;
         }
     }
 }
