@@ -1,10 +1,14 @@
-﻿using Calibration.IO.toml;
+﻿using Calibration.IO.cal;
+using Calibration.IO.ini;
+using Calibration.IO.toml;
 using Core;
 using Core.Model.Data;
 using Core.Model.Data.Pressure;
 using Core.Model.Data.Temperature;
 using Core.Model.Exceptions;
 using Core.Model.Reports;
+using System.Diagnostics.CodeAnalysis;
+using System.Formats.Tar;
 using System.Runtime.CompilerServices;
 using Tomlyn;
 using Tomlyn.Model;
@@ -20,7 +24,14 @@ internal class Program
         Unknown
     }
 
-    private sealed record RunOptions(bool Help, CalibrateType Type, string? InputFile, string? BaseOutputFile, bool GenerateCal = false, bool GenerateIni = false);
+    private sealed record RunOptions(
+        bool Help, 
+        CalibrateType Type, 
+        string? InputFile, 
+        string? BaseOutputFile, 
+        bool GenerateCal = false, 
+        bool GenerateIni = false
+    );
 
     private const string DefaultInputFile = "Data.toml";
     private const string DefaultOutputSuffix = " Report.toml";
@@ -63,6 +74,13 @@ internal class Program
             return;
         }
 
+        TemperatureData? tData = null;
+        PressureData? pData = null;
+
+        TemperatureCalibrationResult? tResult = null;
+        PressureCalibrationResult? pResult = null;
+
+
         bool runAll = options.Type == CalibrateType.All;
         bool skipTemp = false;
 
@@ -70,14 +88,30 @@ internal class Program
         {
             string outputFile = BuildPrefixedPath(options.BaseOutputFile, "Temperature ");
 
-            skipTemp = !RunTemperatureCalibration(options.InputFile, outputFile, !runAll, options.GenerateCal, options.GenerateIni);
+            skipTemp = !RunTemperatureCalibration(
+                options.InputFile, outputFile, !runAll, out tData, out tResult);
         }
 
         if (runAll || options.Type == CalibrateType.Pressure)
         {
             string outputFile = BuildPrefixedPath(options.BaseOutputFile, "Pressure ");
 
-            RunPressureCalibration(options.InputFile, outputFile, !runAll || skipTemp, options.GenerateCal, options.GenerateIni);
+            RunPressureCalibration(
+                options.InputFile, outputFile, !runAll || skipTemp, out pData, out pResult);
+        }
+
+        if (options.GenerateCal)
+        {
+            string calFile = Path.ChangeExtension(
+                BuildPrefixedPath(options.BaseOutputFile, "Coefficients "), "cal");
+            CalFileGenerator.Write(pData, pResult, tData, tResult, calFile);
+        }
+
+        if (options.GenerateIni)
+        {
+            string iniFile = Path.ChangeExtension(
+                BuildPrefixedPath(options.BaseOutputFile, "Coefficients "), "ini");
+            IniFileGenerator.Write(pData, pResult, tData, tResult, iniFile);
         }
     }
 
@@ -205,13 +239,16 @@ internal class Program
             return (false, false);
         }
 
-        if (root?.TryGetValue("identification", out object? idObj) == true && idObj is TomlTable idBlock)
+        if (root?.TryGetValue("identification", out object? idObj) == true 
+            && idObj is TomlTable idBlock)
         {
-            bool hasCal = idBlock.TryGetValue("generate_cal", out object? generate_cal_obj) &&
-                generate_cal_obj is string generate_cal && generate_cal == "true";
+            bool hasCal = idBlock.TryGetValue("generate_cal", out object? generate_cal_obj) 
+                && generate_cal_obj is string generate_cal
+                && generate_cal == "true";
 
-            bool hasIni = idBlock.TryGetValue("generate_ini", out object? generate_ini_obj) &&
-                generate_ini_obj is string generate_ini && generate_ini == "true";
+            bool hasIni = idBlock.TryGetValue("generate_ini", out object? generate_ini_obj) 
+                && generate_ini_obj is string generate_ini 
+                && generate_ini == "true";
 
             return (hasCal, hasIni);
         }
@@ -232,13 +269,20 @@ internal class Program
             return CalibrateType.All;
         }
 
-        if (root?.TryGetValue("identification", out object? idObj) == true && idObj is TomlTable idBlock)
+        if (root?.TryGetValue("identification", out object? idObj) == true 
+            && idObj is TomlTable idBlock)
         {
-            bool isPressure = idBlock.TryGetValue("calibrate_pressure", out object? calibrate_pressure_obj) &&
-                calibrate_pressure_obj is string calibrate_pressure && calibrate_pressure == "true";
+            bool isPressure = idBlock.TryGetValue(
+                    "calibrate_pressure", 
+                    out object? calibrate_pressure_obj) 
+                && calibrate_pressure_obj is string calibrate_pressure 
+                && calibrate_pressure == "true";
 
-            bool isTemperature = idBlock.TryGetValue("calibrate_temperature", out object? calibrate_temperature_obj) &&
-                calibrate_temperature_obj is string calibrate_temperature && calibrate_temperature == "true";
+            bool isTemperature = idBlock.TryGetValue(
+                    "calibrate_temperature", 
+                    out object? calibrate_temperature_obj) 
+                && calibrate_temperature_obj is string calibrate_temperature 
+                && calibrate_temperature == "true";
 
 
             return (isPressure, isTemperature) switch
@@ -251,61 +295,77 @@ internal class Program
         return CalibrateType.All;
     }
 
-    private static bool RunPressureCalibration(string inputFile, string outputFile, bool solo, bool generateCal, bool generateIni)
+    private static bool RunPressureCalibration(
+        string inputFile, 
+        string outputFile, 
+        bool solo,
+        [NotNullWhen(true)] out PressureData? data,
+        [NotNullWhen(true)] out PressureCalibrationResult? result)
     {
-        PressureData? pressureData = null;
+        data = null;
         Identification? id = null;
 
         try
         {
             id = IOBase.ReadId(inputFile);
-            pressureData = Pressure.ReadFile(inputFile);
-            if (pressureData == null && !solo)
+            data = Pressure.ReadFile(inputFile);
+            if (data == null && !solo)
             {
                 Console.WriteLine("Блока давления в файле нет, пропуск");
+                result = null;
                 return false;
             }
-            else if (pressureData == null)
+            else if (data == null)
             {
                 throw new FileErrorException("Блока давления в файле нет.");
             }
-            PressureCalibrationResult result = Calibrator.CalibratePressure(pressureData);
-            Recommendations recommendations = Recommendations.Create(pressureData, result);
-            Pressure.Write(id, pressureData, result, recommendations, outputFile);
+            result = Calibrator.CalibratePressure(data);
+            Recommendations recommendations = Recommendations.Create(data, result);
+            Pressure.Write(id, data, result, recommendations, outputFile);
             return true;
         }
         catch (Exception ex)
         {
-            Pressure.Write(id, pressureData, ex, BuildErrorPath(outputFile));
+            Pressure.Write(id, data, ex, BuildErrorPath(outputFile));
+            result = null;
             return false;
         }        
     }
 
-    private static bool RunTemperatureCalibration(string inputFile, string outputFile, bool solo, bool generateCal, bool generateIni)
+    private static bool RunTemperatureCalibration(
+        string inputFile, 
+        string outputFile, 
+        bool solo,
+        [NotNullWhen(true)] out TemperatureData? data,
+        [NotNullWhen(true)] out TemperatureCalibrationResult? result)
     {
-        TemperatureData? temperatureData = null;
+        data = null;
         Identification? id = null;
 
         try
         {
             id = IOBase.ReadId(inputFile);
-            temperatureData = Temperature.ReadFile(inputFile);
-            if (temperatureData == null && !solo)
+            data = Temperature.ReadFile(inputFile);
+            if (data == null && !solo)
             {
                 Console.WriteLine("Блока температуры в файле нет, пропуск");
+                result = null;
+                data = null;
                 return false;
             }
-            else if (temperatureData == null)
+            else if (data == null)
             {
                 throw new FileErrorException("Блока температуры в файле нет.");
             }
-            TemperatureCalibrationResult result = Calibrator.CalibrateTemperature(temperatureData);
-            Temperature.Write(id, temperatureData, result, outputFile);
+            result = Calibrator.CalibrateTemperature(data);
+            Temperature.Write(id, data, result, outputFile);
             return true;
         }
         catch (Exception ex)
         {
-            Temperature.Write(id, temperatureData, ex, BuildErrorPath(outputFile));
+            Temperature.Write(id, data, ex, BuildErrorPath(outputFile));
+            data = null;
+            result = null;
             return false;
         }
     }
