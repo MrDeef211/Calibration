@@ -145,7 +145,9 @@ namespace Core.Model
         {
             var errorsList = new List<string>();
 
-            if (Math.Abs(probe.CalibrationStandardError) > data.LimitStandardError)
+
+
+            if (Math.Abs(probe.CalibrationStandardError) > data.NormalRmsLimit)
                 errorsList.Add("Среднеквадратичная погрешность калибровочных данных больше допустимой");
 
             if (Math.Abs(probe.ControlMeanError) > data.LimitMeanError)

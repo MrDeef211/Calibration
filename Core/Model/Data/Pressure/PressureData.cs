@@ -147,6 +147,25 @@
         public int CalibrationCount => CalibrationIndexes.Length;
         public int TestCount => P_Values.Length;
 
+        public double NormalRmsLimit
+        {
+            get
+            {
+                double sumSquares = 0.0;
+
+                for (int i = 0; i < T_Values.Length; i++)
+                {
+                    double deltaT = Math.Abs(T_Values[i] - 0);
+                    double pointMaxLimit = LimitMaxRelativeError + (TemperatureCoefficient * deltaT);
+                    sumSquares += pointMaxLimit * pointMaxLimit;
+                }
+
+                double rmsMaxLimit = Math.Sqrt(sumSquares / (T_Values.Length * 100));
+                rmsMaxLimit *= (Range_p[1] - Range_p[0]); 
+                return rmsMaxLimit / 3.0;
+            }
+        }
+
         public PressureData(
             bool normalize,
             int p_pow,
