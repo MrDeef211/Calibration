@@ -149,6 +149,7 @@ namespace Calibration.IO.toml
             }
             catch { }
 
+            double accuracyMarginFactor = paramsBlock.GetDouble("accuracy_margin_factor", 0.8);
             double temperatureCoefficient = paramsBlock.GetDouble("temperature_coefficient", 0.002);
 
             PressureData pressureData;

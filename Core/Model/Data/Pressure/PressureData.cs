@@ -210,6 +210,7 @@
             double[] range_t,
             int[] checkGrid,
             double accuracyClass,
+            double accuracyMarginFactor = 0.8,
             double referenceAccuracyClass = 0,
             double temperatureCoefficient = 0.002)
         {
@@ -230,11 +231,11 @@
             CheckGrid = checkGrid;
             double y = Math.Sqrt(accuracyClass * accuracyClass - referenceAccuracyClass * referenceAccuracyClass);
             double k = (range_p[1] - range_p[0]) / 100;
-            LimitMaxError = 0.8 * y * k;
+            LimitMaxError = accuracyMarginFactor * y * k;
             LimitStandardError = LimitMaxError / 3;
             LimitStandardDeviation = LimitStandardError * 0.75;
             LimitMeanError = LimitStandardError * 0.5;
-            LimitMaxRelativeError = y * 0.8;
+            LimitMaxRelativeError = y * accuracyMarginFactor;
             TemperatureCoefficient = temperatureCoefficient;
         }
 
