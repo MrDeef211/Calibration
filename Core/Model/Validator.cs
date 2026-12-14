@@ -49,13 +49,13 @@ namespace Core.Model
             if (!maxAbsOk)
                 errorsList.Add("Абсолютная погрешность больше допустимой " + maxAbsDetails);
 
-            if (result.Errors.CalibrationStandardError > data.LimitStandardError)
+            if (Math.Abs(result.Errors.CalibrationStandardError) > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
 
-            if (result.Errors.CalibrationStandardDeviation > data.LimitStandardDeviation)
+            if (Math.Abs(result.Errors.CalibrationStandardDeviation) > data.LimitStandardDeviation)
                 errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
 
-            if (result.Errors.CalibrationMeanError > data.LimitMeanError)
+            if (Math.Abs(result.Errors.CalibrationMeanError) > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
 
             if (!maxRelOk)
@@ -111,13 +111,13 @@ namespace Core.Model
             if (!maxAbsOk)
                 errorsList.Add("Абсолютная погрешность больше допустимой " + maxAbsDetails);
 
-            if (result.Errors.ControlStandardError > data.LimitStandardError)
+            if (Math.Abs(result.Errors.ControlStandardError)  > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
 
-            if (result.Errors.ControlStandardDeviation > data.LimitStandardDeviation)
+            if (Math.Abs(result.Errors.ControlStandardDeviation) > data.LimitStandardDeviation)
                 errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
 
-            if (result.Errors.ControlMeanError > data.LimitMeanError)
+            if (Math.Abs(result.Errors.ControlMeanError) > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
 
             if (!maxRelOk)
@@ -137,16 +137,16 @@ namespace Core.Model
         {
             var errorsList = new List<string>();
 
-            if (probe.CalibrationStandardError > data.LimitStandardError)
+            if (Math.Abs(probe.CalibrationStandardError) > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность калибровочных данных больше допустимой");
 
-            if (probe.ControlStandardError > data.LimitStandardError)
+            if (Math.Abs(probe.ControlStandardError) > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
 
-            if (probe.ControlStandardDeviation > data.LimitStandardDeviation)
+            if (Math.Abs(probe.ControlStandardDeviation) > data.LimitStandardDeviation)
                 errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
 
-            if (probe.ControlMeanError > data.LimitMeanError)
+            if (Math.Abs(probe.ControlMeanError) > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
 
             errors = errorsList.Count == 0
@@ -198,15 +198,15 @@ namespace Core.Model
         public static bool CheckCalibrationError(TemperatureData data, TemperatureCalibrationResult result, out string errors)
         {
             var errorsList = new List<string>();
-            if (result.Errors.CalibrationMaxError > data.LimitMaxError)
+            if (Math.Abs(result.Errors.CalibrationMaxError) > data.LimitMaxError)
                 errorsList.Add("Максимальная погрешность больше допустимой");
-            if (result.Errors.CalibrationStandardError > data.LimitStandardError)
+            if (Math.Abs(result.Errors.CalibrationStandardError) > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-            if (result.Errors.CalibrationStandardDeviation > data.LimitStandardDeviation)
+            if (Math.Abs(result.Errors.CalibrationStandardDeviation) > data.LimitStandardDeviation)
                 errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
-            if (result.Errors.CalibrationMeanError > data.LimitMeanError)
+            if (Math.Abs(result.Errors.CalibrationMeanError) > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
-            if (result.Errors.CalibrationMaxRelativeError * 100 > data.LimitMaxRelativeError)
+            if (Math.Abs(result.Errors.CalibrationMaxRelativeError * 100) > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)
@@ -219,15 +219,15 @@ namespace Core.Model
         public static bool CheckTestError(TemperatureData data, TemperatureCalibrationResult result, out string errors)
         {
             var errorsList = new List<string>();
-            if (result.Errors.ControlMaxError > data.LimitMaxError)
+            if (Math.Abs(result.Errors.ControlMaxError) > data.LimitMaxError)
                 errorsList.Add("Максимальная погрешность больше допустимой");
-            if (result.Errors.ControlStandardError > data.LimitStandardError)
+            if (Math.Abs(result.Errors.ControlStandardError) > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-            if (result.Errors.ControlStandardDeviation > data.LimitStandardDeviation)
+            if (Math.Abs(result.Errors.ControlStandardDeviation) > data.LimitStandardDeviation)
                 errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
-            if (result.Errors.ControlMeanError > data.LimitMeanError)
+            if (Math.Abs(result.Errors.ControlMeanError) > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
-            if (result.Errors.ControlMaxRelativeError * 100 > data.LimitMaxRelativeError)
+            if (Math.Abs(result.Errors.ControlMaxRelativeError) * 100 > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)
