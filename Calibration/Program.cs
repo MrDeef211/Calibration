@@ -175,7 +175,7 @@ internal class Program
         }
 
         CalibrateType flagType;
-        if (args.Length <= flagsPosition + 1)
+        if (args.Length <= flagsPosition)
         {
             flagType = detectedType;
         }

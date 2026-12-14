@@ -107,7 +107,6 @@ namespace Tests.UnitTests
         [Fact]
         public void ReportsHighConditionNumberForRawBasis()
         {
-            // Сырые сигналы АЦП: обусловленность катастрофическая.
             var rawPoints = new List<PressMeasurement>();
             var calibPoints = new List<PressMeasurement>();
             for (int i = 0; i <= 4; i++)
@@ -158,9 +157,10 @@ namespace Tests.UnitTests
             double[]? range = null,
             double[]? adcRange = null,
             double limitMaxError = 1.0,
-            double limitMaxRelativeError = 0.1,
-            double limitStandardError = 1.0,
-            double limitStandardRelativeError = 0.1)
+            double limitStandardError = 1,
+            double limitStandardDeviation = 1,
+            double limitMeanError = 0.1,
+            double limitMaxRelativeError = 0.1)
         {
             calibrationIndexes ??= [.. Enumerable.Range(0, adc.Length)];
 
@@ -175,9 +175,10 @@ namespace Tests.UnitTests
                 adcRange ?? [2700, 3900],
                 100,
                 limitMaxError,
-                limitMaxRelativeError,
                 limitStandardError,
-                limitStandardRelativeError);
+                limitStandardDeviation,
+                limitMeanError,
+                limitMaxRelativeError);
         }
 
         [Fact]
@@ -219,7 +220,6 @@ namespace Tests.UnitTests
 
     public class PressureMetrologyTests
     {
-
         [Fact]
         public void ComputesErrorsAndPercentFromSpan()
         {
@@ -233,15 +233,13 @@ namespace Tests.UnitTests
 
             Assert.Equal(0.5, error.CalibrationMaxError, 12);
             Assert.Equal(0.5, error.CalibrationStandardError, 12);
-            Assert.Equal(0.0005, error.CalibrationMaxRelativeError, 12);   // 0.5 / 1000 * 100
-            Assert.Equal(0.0005, error.CalibrationStandardRelativeError, 12);
+            Assert.Equal(0.0005, error.CalibrationMaxRelativeError, 12);   // 0.5 / 1000
         }
 
         [Fact]
         public void ZeroErrorGivesZeroMetrics()
         {
             var poly = new[,] { { 42.0 } };
-            //var points = new[] { new PressMeasurement(true, 80, 3300, 42.0) };
 
             var p = MathTool.Calculate(poly, 160, 3300);
             var dp = MathTool.Difference([42], [p]);
@@ -266,7 +264,6 @@ namespace Tests.UnitTests
         [Fact]
         public void ComputesErrorsAndPercentFromSpan()
         {
-            // T(u) = 0.5u; при u = 1 T = 0.5
             double[] poly = [0.0, 0.5];
 
             double p = MathTool.Calculate(poly, [1.0])[0];
@@ -278,7 +275,6 @@ namespace Tests.UnitTests
             Assert.Equal(0.5, error.CalibrationMaxError, 12);
             Assert.Equal(0.5, error.CalibrationStandardError, 12);
             Assert.Equal(0.0005, error.CalibrationMaxRelativeError, 12);
-            Assert.Equal(0.0005, error.CalibrationStandardRelativeError, 12);
         }
 
         [Fact]
@@ -305,10 +301,8 @@ namespace Tests.UnitTests
         }
     }
 
-
     public class PressureMonotonicityTests
     {
-
         [Fact]
         public void DetectsMonotonicPolynomial()
         {
@@ -324,7 +318,6 @@ namespace Tests.UnitTests
         [Fact]
         public void DetectsNonMonotonicPolynomial()
         {
-            // P(u) = 3u - 2u^2: производная 3 - 4u меняет знак при u = 0.75
             var poly = new[,] {
                 { 0.0 },
                 { 3.0 },
@@ -340,8 +333,6 @@ namespace Tests.UnitTests
         [Fact]
         public void DetectsWeakMarginWhenDerivativeNearlyZero()
         {
-            // g = 500 - 495u: на u = 1 производная равна 5 при среднем ~500,
-            // то есть запас 1% — ниже порога 2%. Знак при этом не меняется.
             var poly = new[,]
             {
                 { 0.0 },
@@ -365,12 +356,10 @@ namespace Tests.UnitTests
                 { -247.5 }
             };
 
-            // Строгий порог 0.1% — запас 1% его проходит.
             Assert.Equal(
                 MonotonicityVerdict.Ok,
                 new PressureMonotonicityReport(poly, null, null, 100, 100, deltaFraction: 0.001).Verdict);
 
-            // Строгий порог 5% — запас 1% не проходит.
             Assert.Equal(
                 MonotonicityVerdict.WeakMargin,
                 new PressureMonotonicityReport(poly, null, null, 100, 100, deltaFraction: 0.05).Verdict);
@@ -388,10 +377,10 @@ namespace Tests.UnitTests
 
             Assert.Equal(
                 MonotonicityVerdict.Ok,
-                new PressureMonotonicityReport(poly, null, null, 100, 100, delta: 2).Verdict);   // min|g| = 5 > 2
+                new PressureMonotonicityReport(poly, null, null, 100, 100, delta: 2).Verdict);
             Assert.Equal(
                 MonotonicityVerdict.WeakMargin,
-                new PressureMonotonicityReport(poly, null, null, 100, 100, delta: 6).Verdict);   // min|g| = 5 > 2
+                new PressureMonotonicityReport(poly, null, null, 100, 100, delta: 6).Verdict);
         }
 
         [Fact]
@@ -473,7 +462,6 @@ namespace Tests.UnitTests
         [Fact]
         public void DetectsNonMonotonicPolynomial()
         {
-            // T(t) = 3t - 2t^2: производная 3 - 4t меняет знак при t = 0.75
             double[] poly = [0.0, 3.0, -2.0];
 
             var result = new TemperatureMonotonicityReport(poly, null, 100);
@@ -485,8 +473,6 @@ namespace Tests.UnitTests
         [Fact]
         public void DetectsWeakMarginWhenDerivativeNearlyZero()
         {
-            // g = 500 - 495t: на t = 1 производная равна 5 при среднем ~500,
-            // то есть запас 1% — ниже порога 2%. Знак при этом не меняется.
             double[] poly = [0.0, 500.0, -247.5];
 
             var result = new TemperatureMonotonicityReport(poly, null, 100);
@@ -500,7 +486,6 @@ namespace Tests.UnitTests
         {
             double[] poly = [0.0, 500.0, -247.5];
 
-            // Строгий порог 0.1% — запас 1% его проходит.
             Assert.Equal(
                 MonotonicityVerdict.Ok,
                 new TemperatureMonotonicityReport(
@@ -509,7 +494,6 @@ namespace Tests.UnitTests
                     100,
                     deltaFraction: 0.001).Verdict);
 
-            // Строгий порог 5% — запас 1% не проходит.
             Assert.Equal(
                 MonotonicityVerdict.WeakMargin,
                 new TemperatureMonotonicityReport(
@@ -526,11 +510,11 @@ namespace Tests.UnitTests
 
             Assert.Equal(
                 MonotonicityVerdict.Ok,
-                new TemperatureMonotonicityReport(poly, null, 100, delta: 2).Verdict); // min|g| = 5 > 2
+                new TemperatureMonotonicityReport(poly, null, 100, delta: 2).Verdict);
 
             Assert.Equal(
                 MonotonicityVerdict.WeakMargin,
-                new TemperatureMonotonicityReport(poly, null, 100, delta: 6).Verdict); // min|g| = 5 < 6
+                new TemperatureMonotonicityReport(poly, null, 100, delta: 6).Verdict);
         }
 
         [Fact]
@@ -599,15 +583,16 @@ namespace Tests.UnitTests
                 LimitMaxError = 1.0,
                 LimitStandardError = 1.0,
                 LimitMaxRelativeError = 0.1,
-                LimitStandardRelativeError = 0.1
             };
 
-            var metrics = new Errors([0, 1, 2, 3], [1, 1, 1, 0], [0, 0.001, 0.001, 0]);
+            var metrics = new Errors([0, 1, 2, 3], [0, 1, -1, 0], [0, 0.001, -0.001, 0]);
             var result = new PressureCalibrationResult()
             {
                 FitReport = new FitReport() { ConditionNumber = 1000, Rank = 25 },
                 Coefficients = poly,
-                Errors = metrics
+                Errors = metrics,
+                DP = [0, 1, -1, 0],
+                EP = [0, 0.001, -0.001, 0]
             };
 
             var verdict = PressureValidator.CheckMathError(data, result, out string error);
@@ -713,32 +698,30 @@ namespace Tests.UnitTests
             {
                 LimitMaxError = 1.0,
                 LimitStandardError = 1.0,
-                LimitMaxRelativeError = 0.1,
-                LimitStandardRelativeError = 0.1
+                LimitMaxRelativeError = 0.1
             };
             var metrics = new Errors([0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]);
 
             var result = new PressureCalibrationResult()
             {
-                Errors = metrics
+                Errors = metrics,
+                DP = [0, 1, 2, 3],
+                EP = [0, 1, 2, 3]
             };
-
 
             var verdict = PressureValidator.CheckTestError(parameters, result, out string error);
 
             Assert.False(verdict);
-            Assert.Contains("Максимальная погрешность больше допустимой", error);
-            Assert.Contains("Среднеквадратичная погрешность больше допустимой", error);
-            Assert.Contains("Максимальная приведённая погрешность больше допустимой", error);
-            Assert.Contains("Среднеквадратичная приведённая погрешность больше допустимой", error);
+            Assert.Contains("Абсолютная погрешность больше допустимой", error);
+            Assert.Contains("Систематический сдвиг больше допустимого", error);
+            Assert.Contains("Приведённая погрешность больше допустимой", error);
 
             verdict = PressureValidator.CheckCalibrationError(parameters, result, out error);
 
             Assert.False(verdict);
-            Assert.Contains("Максимальная погрешность больше допустимой", error);
-            Assert.Contains("Среднеквадратичная погрешность больше допустимой", error);
-            Assert.Contains("Максимальная приведённая погрешность больше допустимой", error);
-            Assert.Contains("Среднеквадратичная приведённая погрешность больше допустимой", error);
+            Assert.Contains("Абсолютная погрешность больше допустимой", error);
+            Assert.Contains("Систематический сдвиг больше допустимого", error);
+            Assert.Contains("Приведённая погрешность больше допустимой", error);
         }
     }
 
@@ -767,9 +750,10 @@ namespace Tests.UnitTests
             double[]? range = null,
             double[]? adcRange = null,
             double limitMaxError = 1.0,
-            double limitMaxRelativeError = 0.1,
             double limitStandardError = 1.0,
-            double limitStandardRelativeError = 0.1)
+            double limitStandardDeviation = 1.0,
+            double limitMeanError = 0.1,
+            double limitMaxRelativeError = 0.1)
         {
             calibrationIndexes ??= [.. Enumerable.Range(0, adc.Length)];
 
@@ -784,9 +768,10 @@ namespace Tests.UnitTests
                 adcRange ?? [2700, 3900],
                 100,
                 limitMaxError,
-                limitMaxRelativeError,
                 limitStandardError,
-                limitStandardRelativeError);
+                limitStandardDeviation,
+                limitMeanError,
+                limitMaxRelativeError);
         }
 
         [Fact]
@@ -798,13 +783,12 @@ namespace Tests.UnitTests
                 normalize: true,
                 limitMaxError: 1.0,
                 limitStandardError: 1.0,
-                limitMaxRelativeError: 0.1,
-                limitStandardRelativeError: 0.1);
+                limitMaxRelativeError: 0.1);
 
             var metrics = new Errors(
                 [0, 1, 2, 3],
-                [1, 1, 1, 0],
-                [0, 0.001, 0.001, 0]);
+                [0, 1, -1, 0],
+                [0, 0.001, -0.001, 0]);
 
             var result = Result(metrics);
 
@@ -862,8 +846,7 @@ namespace Tests.UnitTests
                 normalize: true,
                 limitMaxError: 1.0,
                 limitStandardError: 1.0,
-                limitMaxRelativeError: 0.1,
-                limitStandardRelativeError: 0.1);
+                limitMaxRelativeError: 0.1);
 
             var metrics = new Errors(
                 [0, 1, 2, 3],
@@ -878,7 +861,6 @@ namespace Tests.UnitTests
             Assert.Contains("Максимальная погрешность больше допустимой", error);
             Assert.Contains("Среднеквадратичная погрешность больше допустимой", error);
             Assert.Contains("Максимальная приведённая погрешность больше допустимой", error);
-            Assert.Contains("Среднеквадратичная приведённая погрешность больше допустимой", error);
 
             verdict = TemperatureValidator.CheckCalibrationError(parameters, result, out error);
 
@@ -886,7 +868,6 @@ namespace Tests.UnitTests
             Assert.Contains("Максимальная погрешность больше допустимой", error);
             Assert.Contains("Среднеквадратичная погрешность больше допустимой", error);
             Assert.Contains("Максимальная приведённая погрешность больше допустимой", error);
-            Assert.Contains("Среднеквадратичная приведённая погрешность больше допустимой", error);
         }
     }
 
@@ -894,6 +875,14 @@ namespace Tests.UnitTests
     {
         private static readonly PointsNormalizer U = new(0, 160);
         private static readonly PointsNormalizer V = new(2700, 3900);
+
+        private static double[] MapTemperature(double[] adc_t)
+        {
+            var result = new double[adc_t.Length];
+            for (int i = 0; i < adc_t.Length; i++)
+                result[i] = (adc_t[i] - 2700.0) / (3900.0 - 2700.0) * 100.0;
+            return result;
+        }
 
         /// <summary>
         /// Набор с разрывом по температуре: уровни 2800, 3300 и 3800,
@@ -925,7 +914,6 @@ namespace Tests.UnitTests
                 }
             }
 
-            // Контрольные точки в промежуточных температурах.
             foreach (double adcT in new[] { 3050.0, 3550.0 })
             {
                 for (int i = 0; i <= 5; i++)
@@ -941,6 +929,8 @@ namespace Tests.UnitTests
                 }
             }
 
+            double[] ref_t = MapTemperature(adc_t);
+
             return new PressureData(
                 true,
                 2, 1,
@@ -949,14 +939,14 @@ namespace Tests.UnitTests
                 adc_p,
                 adc_t,
                 ref_p,
+                ref_t,
                 [0, 160],
                 [2700, 3900],
                 [0, 1000],
                 [0, 100],
                 [100, 100],
-                0, 0, 0, 0
-            );
-
+                0, 0, 0, 0, 0,
+                temperatureCoefficient: 0.0);
         }
 
         [Fact]
@@ -979,7 +969,6 @@ namespace Tests.UnitTests
             var recomendation = Recommendations.Create(data, result);
 
             Assert.NotNull(recomendation);
-            // Диапазон АЦП 2700..3900, калибровка 2800..3800 — оба края не покрыты.
             Assert.Equal(2, recomendation.CoverageEdges.Count);
         }
 
@@ -1007,13 +996,14 @@ namespace Tests.UnitTests
             Assert.NotNull(recomendation);
             Assert.NotEmpty(recomendation.DegreeTable);
 
-            // Все проверенные варианты должны иметь ошибки в разумных пределах.
             Assert.All(recomendation.DegreeTable, probe =>
             {
                 Assert.True(probe.Ppow >= 1);
                 Assert.True(probe.Tpow >= 0);
-                Assert.True(probe.CalibrationError >= 0);
-                Assert.True(probe.ControlError >= 0);
+                Assert.True(probe.CalibrationStandardError >= 0);
+                Assert.True(probe.ControlStandardDeviation >= 0);
+                Assert.True(probe.ControlMeanError!= 0);
+                Assert.True(probe.ControlStandardError >= 0);
             });
         }
 
@@ -1033,8 +1023,6 @@ namespace Tests.UnitTests
         [Fact]
         public void SimpleDegreePreferredOverComplexWhenErrorSimilar()
         {
-            // Модель строго квадратична по u и линейна по v:
-            // лишние степени не должны рекомендоваться.
             var data = GappedData(noise: 2);
             var result = Calibrator.CalibratePressure(data);
             var recomendation = Recommendations.Create(data, result);
@@ -1046,7 +1034,6 @@ namespace Tests.UnitTests
         [Fact]
         public void UniformCoverageReportsNoGaps()
         {
-            // Пять равномерных температурных уровней, диапазон соответствует АЦП.
             double[] adc_p = new double[30];
             double[] adc_t = new double[30];
             double[] ref_p = new double[30];
@@ -1068,6 +1055,8 @@ namespace Tests.UnitTests
                 }
             }
 
+            double[] ref_t = MapTemperature(adc_t);
+
             var data = new PressureData(
                 true,
                 1, 1,
@@ -1076,13 +1065,14 @@ namespace Tests.UnitTests
                 adc_p,
                 adc_t,
                 ref_p,
+                ref_t,
                 [0, 160],
                 [2700, 3900],
                 [0, 1000],
                 [0, 100],
                 [100, 100],
-                0, 0, 0, 0
-            );
+                0, 0, 0, 0, 0,
+                temperatureCoefficient: 0.0);
 
             var result = Calibrator.CalibratePressure(data);
             var recomendation = Recommendations.Create(data, result);

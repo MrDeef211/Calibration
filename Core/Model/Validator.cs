@@ -20,9 +20,20 @@ namespace Core.Model
 
             foreach (var index in data.CalibrationIndexes)
             {
-                var temperatureC = data.T_Values[index];
+                double allowedAbs;
+                double allowedRelPercent;
+                if (data.TemperatureCoefficient > 0)
+                {
+                    var temperatureC = data.T_Values[index];
+                    allowedAbs = GetAllowedAbsoluteError(data, temperatureC);
+                    allowedRelPercent = GetAllowedRelativePercent(data, temperatureC);
+                }
+                else
+                {
+                    allowedAbs = data.LimitMaxError;
+                    allowedRelPercent = data.LimitMaxRelativeError;
+                }
 
-                var allowedAbs = GetAllowedAbsoluteError(data, temperatureC);
                 var absError = Math.Abs(result.DP[index]);
 
                 if (absError > allowedAbs && maxAbsOk)
@@ -32,7 +43,6 @@ namespace Core.Model
                         $" (точка {index}: погрешность {absError:G}, допуск {allowedAbs:G})";
                 }
 
-                var allowedRelPercent = GetAllowedRelativePercent(data, temperatureC);
                 var relErrorPercent = Math.Abs(result.EP[index]) * 100.0;
 
                 if (relErrorPercent > allowedRelPercent && maxRelOk)
@@ -76,9 +86,20 @@ namespace Core.Model
 
             for (var index = 0; index < result.DP.Length; index++)
             {
-                var temperatureC = data.T_Values[index];
+                double allowedAbs;
+                double allowedRelPercent;
+                if (data.TemperatureCoefficient > 0)
+                {
+                    var temperatureC = data.T_Values[index];
+                    allowedAbs = GetAllowedAbsoluteError(data, temperatureC);
+                    allowedRelPercent = GetAllowedRelativePercent(data, temperatureC);
+                }
+                else
+                {
+                    allowedAbs = data.LimitMaxError;
+                    allowedRelPercent = data.LimitMaxRelativeError;
+                }
 
-                var allowedAbs = GetAllowedAbsoluteError(data, temperatureC);
                 var absError = Math.Abs(result.DP[index]);
 
                 if (absError > allowedAbs && maxAbsOk)
@@ -88,7 +109,6 @@ namespace Core.Model
                         $" (точка {index}: погрешность {absError:G}, допуск {allowedAbs:G})";
                 }
 
-                var allowedRelPercent = GetAllowedRelativePercent(data, temperatureC);
                 var relErrorPercent = Math.Abs(result.EP[index]) * 100.0;
 
                 if (relErrorPercent > allowedRelPercent && maxRelOk)

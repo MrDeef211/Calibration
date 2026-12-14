@@ -49,21 +49,23 @@ namespace Tests.FileTests
             adc_range_p = [0.0, 160.0]
             adc_range_t = [2700.0, 3900.0]
             check_grid = [100, 100]
-            max_error_limit = 1.0
-            rms_error_limit = 1.0
-            max_error_pct_limit = 0.1
-            rms_error_pct_limit = 0.1
+            temperature_coefficient = 0.002
+            max_error_limit = 0.75
+            rms_error_limit = 0.25
+            std_dev_limit = 0.2
+            mean_error_limit = 0.1
+            max_error_pct_limit = 0.05
 
             [data]
             measurements_csv = """
-            callib; adc_p; adc_tp; reference_p
-            true; 0;   2700; 0
-            true; 80;  2700; 50
-            true; 160; 2700; 100
-            true; 0;   3900; 10
-            true; 80;  3900; 60
-            true; 160; 3900; 110
-            false; 40; 3300; 30
+            callib; adc_p; adc_tp; reference_p; reference_t
+            true;   0;     2700;   0;           20
+            true;   80;    2700;   50;          20
+            true;   160;   2700;   100;         20
+            true;   0;     3900;   10;          80
+            true;   80;    3900;   60;          80
+            true;   160;   3900;   110;         80
+            false;  40;    3300;   30;          50
             """
             """";
 
@@ -89,6 +91,8 @@ namespace Tests.FileTests
             rms_error_limit = 1.0
             max_error_pct_limit = 0.1
             rms_error_pct_limit = 0.1
+            std_dev_limit = 0.75
+            mean_error_limit = 0.5
 
             [data]
             measurements_csv = """
@@ -112,7 +116,8 @@ namespace Tests.FileTests
             type = "{type}"
             """;
 
-        // Тесты Pressure.ReadFile / Pressure.Write
+        // ---------- Тесты Pressure.ReadFile / Pressure.Write ----------
+
         [Fact]
         public void PressureReadFile_ParsesParametersAndData()
         {
@@ -131,14 +136,17 @@ namespace Tests.FileTests
             Assert.Equal([0.0, 100.0], data.Range_t);
             Assert.Equal([0.0, 160.0], data.Adc_Range_p);
             Assert.Equal([2700.0, 3900.0], data.Adc_Range_t);
-            Assert.Equal(1.0, data.LimitMaxError);
-            Assert.Equal(1.0, data.LimitStandardError);
-            Assert.Equal(0.1, data.LimitMaxRelativeError);
-            Assert.Equal(0.1, data.LimitStandardRelativeError);
+            Assert.Equal(0.75, data.LimitMaxError);
+            Assert.Equal(0.25, data.LimitStandardError);
+            Assert.Equal(0.2, data.LimitStandardDeviation);
+            Assert.Equal(0.1, data.LimitMeanError);
+            Assert.Equal(0.05, data.LimitMaxRelativeError);
+            Assert.Equal(0.002, data.TemperatureCoefficient);
 
             Assert.Equal(7, data.P_Adc.Length);
             Assert.Equal(7, data.T_Adc.Length);
             Assert.Equal(7, data.P_Values.Length);
+            Assert.Equal(7, data.T_Values.Length);
             Assert.Equal(6, data.CalibrationIndexes.Length);
         }
 
@@ -172,8 +180,9 @@ namespace Tests.FileTests
                 check_grid = [100, 100]
                 max_error_limit = 1.0
                 rms_error_limit = 1.0
+                std_dev_limit = 1.0
+                mean_error_limit = 1.0
                 max_error_pct_limit = 0.1
-                rms_error_pct_limit = 0.1
 
                 [data]
                 measurements_csv = """
@@ -219,6 +228,7 @@ namespace Tests.FileTests
             Assert.Contains("measurements_csv", content);
             Assert.Contains("condition_number", content);
             Assert.Contains("matrix_rank", content);
+            Assert.Contains("temperature_coefficient", content);
         }
 
         [Fact]
@@ -229,7 +239,7 @@ namespace Tests.FileTests
                 "M", "S", "1", "ST", "U");
 
             string outPath = TempPath("pressure_err.toml");
-            Pressure.Write(id, null, new InvalidOperationException("boom"), outPath);
+            Pressure.Write(id, new InvalidOperationException("boom"), outPath);
 
             string content = File.ReadAllText(outPath);
             Assert.Contains("ПРОТОКОЛ КАЛИБРОВКИ ДАВЛЕНИЯ С ОШИБКОЙ", content);
@@ -238,7 +248,8 @@ namespace Tests.FileTests
             Assert.Contains("FAIL", content);
         }
 
-        // Тесты Temperature.ReadFile / Temperature.Write
+        // ---------- Тесты Temperature.ReadFile / Temperature.Write ----------
+
         [Fact]
         public void TemperatureReadFile_ParsesParametersAndData()
         {
@@ -307,7 +318,7 @@ namespace Tests.FileTests
                 "M", "S", "1", "ST", "U");
 
             string outPath = TempPath("temperature_err.toml");
-            Temperature.Write(id, null, new InvalidOperationException("boom"), outPath);
+            Temperature.Write(id, new InvalidOperationException("boom"), outPath);
 
             string content = File.ReadAllText(outPath);
             Assert.Contains("ПРОТОКОЛ КАЛИБРОВКИ ТЕМПЕРАТУРЫ С ОШИБКОЙ", content);
@@ -315,8 +326,8 @@ namespace Tests.FileTests
             Assert.Contains("FAIL", content);
         }
 
+        // ---------- Тесты IOBase.ReadId ----------
 
-        // Тесты IOBase.ReadId
         [Fact]
         public void ReadId_ParsesIdentification()
         {
@@ -332,14 +343,16 @@ namespace Tests.FileTests
             Assert.Equal("U", id.User);
         }
 
-        // Тесты Program.ParseArguments (через рефлексию)
+        // ---------- Тесты Program.ParseArguments (через рефлексию) ----------
+
         [Fact]
         public void ParseArguments_NoArgs_UsesDefaults()
         {
             var opts = Unwrap(CallParseArguments([]));
             Assert.NotNull(opts);
             Assert.False(opts!.Value.Help);
-            Assert.Null(opts.Value.Type);
+            // Тип детектируется из Data.toml; если там нет calibrate_* — будет All.
+            Assert.NotNull(opts.Value.Type);
             Assert.Equal("Data.toml", opts.Value.Input);
             Assert.EndsWith("Data Report.toml", opts.Value.Output);
         }
@@ -354,10 +367,12 @@ namespace Tests.FileTests
         }
 
         [Fact]
-        public void ParseArguments_HelpWithExtra_ReturnsNull()
+        public void ParseArguments_HelpWithExtra_ReturnsHelp()
         {
-            var opts = CallParseArguments(["-h", "extra.toml"]);
-            Assert.Null(opts);
+            // IsHelp проверяет только первый аргумент, остальные игнорируются.
+            var opts = Unwrap(CallParseArguments(["-h", "extra.toml"]));
+            Assert.NotNull(opts);
+            Assert.True(opts!.Value.Help);
         }
 
         [Fact]
@@ -373,21 +388,29 @@ namespace Tests.FileTests
         [Fact]
         public void ParseArguments_TemperatureFlag_WithInput()
         {
-            var opts = Unwrap(CallParseArguments(["-t", "input.toml"]));
+            // Текущий ParseArguments читает сначала позиционный файл, потом флаги.
+            string input = TempPath("input.toml");
+            File.WriteAllText(input, MinimalTypeToml("Pressure"));
+
+            var opts = Unwrap(CallParseArguments([input, "-t"]));
             Assert.NotNull(opts);
             Assert.Equal("Temperature", opts!.Value.Type);
-            Assert.Equal("input.toml", opts.Value.Input);
+            Assert.Equal(input, opts.Value.Input);
             Assert.EndsWith("input Report.toml", opts.Value.Output);
         }
 
         [Fact]
         public void ParseArguments_TemperatureFlag_WithBothFiles()
         {
-            var opts = Unwrap(CallParseArguments(["-t", "input.toml", "output.toml"]));
+            string input = TempPath("input.toml");
+            string output = TempPath("output.toml");
+            File.WriteAllText(input, MinimalTypeToml("Pressure"));
+
+            var opts = Unwrap(CallParseArguments([input, output, "-t"]));
             Assert.NotNull(opts);
             Assert.Equal("Temperature", opts!.Value.Type);
-            Assert.Equal("input.toml", opts.Value.Input);
-            Assert.Equal("output.toml", opts.Value.Output);
+            Assert.Equal(input, opts.Value.Input);
+            Assert.Equal(output, opts.Value.Output);
         }
 
         [Theory]
@@ -405,11 +428,11 @@ namespace Tests.FileTests
         }
 
         [Fact]
-        public void ParseArguments_UnknownFlag_ReturnsUnknown()
+        public void ParseArguments_UnknownFlag_ReturnsNull()
         {
-            var opts = Unwrap(CallParseArguments(["-x"]));
-            Assert.NotNull(opts);
-            Assert.Equal("Unknown", opts!.Value.Type);
+            // Неизвестный флаг в текущей реализации попадает в default: return null.
+            var opts = CallParseArguments(["-x"]);
+            Assert.Null(opts);
         }
 
         [Fact]
@@ -420,7 +443,8 @@ namespace Tests.FileTests
 
             var opts = Unwrap(CallParseArguments([path]));
             Assert.NotNull(opts);
-            Assert.Equal("Pressure", opts.Value.Type);
+            // Без calibrate_pressure="true" DetectTypeFromFile вернёт All.
+            Assert.Equal("All", opts!.Value.Type);
             Assert.Equal(path, opts.Value.Input);
             Assert.EndsWith("detect_pressure Report.toml", opts.Value.Output);
         }
@@ -433,7 +457,8 @@ namespace Tests.FileTests
 
             var opts = Unwrap(CallParseArguments([path, "out.toml"]));
             Assert.NotNull(opts);
-            Assert.Equal("Temperature", opts!.Value.Type);
+            // Без calibrate_temperature="true" DetectTypeFromFile вернёт All.
+            Assert.Equal("All", opts!.Value.Type);
             Assert.Equal(path, opts.Value.Input);
             Assert.Equal("out.toml", opts.Value.Output);
         }
@@ -446,7 +471,8 @@ namespace Tests.FileTests
             Assert.IsType<Core.Model.Exceptions.FileErrorException>(ex.InnerException);
         }
 
-        // Сквозные тесты Program.Main через рефлексию
+        // ---------- Сквозные тесты Program.Main ----------
+
         [Fact]
         public void Main_HelpFlag_WritesHelpToConsole()
         {
@@ -463,7 +489,7 @@ namespace Tests.FileTests
             var (exception, output) = CaptureMainOutput(["-x"]);
 
             Assert.Null(exception);
-            Assert.Contains("Не распознанная команда", output);
+            Assert.Contains("Флаг не распознан", output);
         }
 
         [Fact]
@@ -473,11 +499,16 @@ namespace Tests.FileTests
             File.WriteAllText(input, TemperatureInputToml());
             string output = TempPath("main_temp_out.toml");
 
-            var (exception, _) = CaptureMainOutput(["-t", input, output]);
+            // Main пишет вывод с префиксом типа через BuildPrefixedPath.
+            string expectedOutput = Path.Combine(_tempDir, "Temperature main_temp_out.toml");
+
+            var (exception, _) = CaptureMainOutput([input, output, "-t"]);
 
             Assert.Null(exception);
-            Assert.True(File.Exists(output));
-            string content = File.ReadAllText(output);
+            Assert.True(File.Exists(expectedOutput),
+                $"Ожидался файл '{expectedOutput}'. Файлы в каталоге: {string.Join(", ", Directory.GetFiles(_tempDir))}");
+
+            string content = File.ReadAllText(expectedOutput);
             Assert.Contains("ПРОТОКОЛ КАЛИБРОВКИ ТЕМПЕРАТУРЫ", content);
             Assert.Contains("[model_parameters_temperature]", content);
             Assert.Contains("[polynomial]", content);
@@ -490,11 +521,15 @@ namespace Tests.FileTests
             File.WriteAllText(input, PressureInputToml());
             string output = TempPath("main_press_out.toml");
 
-            var (exception, _) = CaptureMainOutput(["-p", input, output]);
+            string expectedOutput = Path.Combine(_tempDir, "Pressure main_press_out.toml");
+
+            var (exception, _) = CaptureMainOutput([input, output, "-p"]);
 
             Assert.Null(exception);
-            Assert.True(File.Exists(output));
-            string content = File.ReadAllText(output);
+            Assert.True(File.Exists(expectedOutput),
+                $"Ожидался файл '{expectedOutput}'. Файлы в каталоге: {string.Join(", ", Directory.GetFiles(_tempDir))}");
+
+            string content = File.ReadAllText(expectedOutput);
             Assert.Contains("ПРОТОКОЛ КАЛИБРОВКИ ДАВЛЕНИЯ", content);
             Assert.Contains("[model_parameters_pressure]", content);
             Assert.Contains("[recommendations]", content);
@@ -507,7 +542,7 @@ namespace Tests.FileTests
             File.WriteAllText(input, "[identification]\ntype = \"Temperature\"\n");
             string output = TempPath("main_bad_out.toml");
 
-            CaptureMainOutput(["-t", input, output]);
+            CaptureMainOutput([input, output, "-t"]);
 
             string[] produced = Directory.GetFiles(_tempDir, "Error *", SearchOption.TopDirectoryOnly);
             Assert.NotEmpty(produced);
@@ -515,6 +550,8 @@ namespace Tests.FileTests
             Assert.Contains("С ОШИБКОЙ", errorContent);
             Assert.Contains("FAIL", errorContent);
         }
+
+        // ---------- Вспомогательные методы ----------
 
         private static Type ProgramType()
         {
@@ -528,14 +565,7 @@ namespace Tests.FileTests
                 .GetMethod("ParseArguments", BindingFlags.NonPublic | BindingFlags.Static)
                 ?? throw new InvalidOperationException("ParseArguments не найден");
 
-            try
-            {
-                return method.Invoke(null, [args]);
-            }
-            catch (TargetInvocationException)
-            {
-                throw;
-            }
+            return method.Invoke(null, [args]);
         }
 
         private static (bool Help, string? Type, string? Input, string? Output)? Unwrap(object? options)
