@@ -49,12 +49,6 @@ namespace Core.Model
             if (!maxAbsOk)
                 errorsList.Add("Абсолютная погрешность больше допустимой " + maxAbsDetails);
 
-            if (Math.Abs(result.Errors.CalibrationStandardError) > data.LimitStandardError)
-                errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-
-            if (Math.Abs(result.Errors.CalibrationStandardDeviation) > data.LimitStandardDeviation)
-                errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
-
             if (Math.Abs(result.Errors.CalibrationMeanError) > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
 
@@ -111,12 +105,6 @@ namespace Core.Model
             if (!maxAbsOk)
                 errorsList.Add("Абсолютная погрешность больше допустимой " + maxAbsDetails);
 
-            if (Math.Abs(result.Errors.ControlStandardError)  > data.LimitStandardError)
-                errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-
-            if (Math.Abs(result.Errors.ControlStandardDeviation) > data.LimitStandardDeviation)
-                errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
-
             if (Math.Abs(result.Errors.ControlMeanError) > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
 
@@ -139,12 +127,6 @@ namespace Core.Model
 
             if (Math.Abs(probe.CalibrationStandardError) > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность калибровочных данных больше допустимой");
-
-            if (Math.Abs(probe.ControlStandardError) > data.LimitStandardError)
-                errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-
-            if (Math.Abs(probe.ControlStandardDeviation) > data.LimitStandardDeviation)
-                errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
 
             if (Math.Abs(probe.ControlMeanError) > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
