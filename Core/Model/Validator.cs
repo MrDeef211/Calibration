@@ -7,9 +7,9 @@ namespace Core.Model
     public static class PressureValidator
     {
         public static bool CheckCalibrationError(
-    PressureData data,
-    PressureCalibrationResult result,
-    out string errors)
+            PressureData data,
+            PressureCalibrationResult result,
+            out string errors)
         {
             var errorsList = new List<string>();
 
@@ -111,17 +111,43 @@ namespace Core.Model
             if (!maxAbsOk)
                 errorsList.Add("Абсолютная погрешность больше допустимой " + maxAbsDetails);
 
-            if (result.Errors.TestStandardError > data.LimitStandardError)
+            if (result.Errors.ControlStandardError > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
 
-            if (result.Errors.TestStandardDeviation > data.LimitStandardDeviation)
+            if (result.Errors.ControlStandardDeviation > data.LimitStandardDeviation)
                 errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
 
-            if (result.Errors.TestMeanError > data.LimitMeanError)
+            if (result.Errors.ControlMeanError > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
 
             if (!maxRelOk)
                 errorsList.Add("Приведённая погрешность больше допустимой " + maxRelDetails);
+
+            errors = errorsList.Count == 0
+                ? "Ошибок нет"
+                : string.Join(", ", errorsList);
+
+            return errorsList.Count == 0;
+        }
+
+        public static bool CheckDegreeError(
+            PressureData data,
+            DegreeProbe probe,
+            out string errors)
+        {
+            var errorsList = new List<string>();
+
+            if (probe.CalibrationStandardError > data.LimitStandardError)
+                errorsList.Add("Среднеквадратичная погрешность калибровочных данных больше допустимой");
+
+            if (probe.ControlStandardError > data.LimitStandardError)
+                errorsList.Add("Среднеквадратичная погрешность больше допустимой");
+
+            if (probe.ControlStandardDeviation > data.LimitStandardDeviation)
+                errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
+
+            if (probe.ControlMeanError > data.LimitMeanError)
+                errorsList.Add("Систематический сдвиг больше допустимого");
 
             errors = errorsList.Count == 0
                 ? "Ошибок нет"
@@ -193,15 +219,15 @@ namespace Core.Model
         public static bool CheckTestError(TemperatureData data, TemperatureCalibrationResult result, out string errors)
         {
             var errorsList = new List<string>();
-            if (result.Errors.TestMaxError > data.LimitMaxError)
+            if (result.Errors.ControlMaxError > data.LimitMaxError)
                 errorsList.Add("Максимальная погрешность больше допустимой");
-            if (result.Errors.TestStandardError > data.LimitStandardError)
+            if (result.Errors.ControlStandardError > data.LimitStandardError)
                 errorsList.Add("Среднеквадратичная погрешность больше допустимой");
-            if (result.Errors.TestStandardDeviation > data.LimitStandardDeviation)
+            if (result.Errors.ControlStandardDeviation > data.LimitStandardDeviation)
                 errorsList.Add("Среднеквадратичный случайный разброс больше допустимого");
-            if (result.Errors.TestMeanError > data.LimitMeanError)
+            if (result.Errors.ControlMeanError > data.LimitMeanError)
                 errorsList.Add("Систематический сдвиг больше допустимого");
-            if (result.Errors.TestMaxRelativeError * 100 > data.LimitMaxRelativeError)
+            if (result.Errors.ControlMaxRelativeError * 100 > data.LimitMaxRelativeError)
                 errorsList.Add("Максимальная приведённая погрешность больше допустимой");
 
             if (errorsList.Count == 0)

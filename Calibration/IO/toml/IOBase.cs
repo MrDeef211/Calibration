@@ -89,6 +89,8 @@ namespace Calibration.IO.toml
         {
             var list = values.Cast<object?>().Where(x => x is not null).ToList();
 
+            multiline = multiline && values.Cast<object?>().Count() > 1;
+
             var array = new ArraySyntax
             {
                 OpenBracket = multiline

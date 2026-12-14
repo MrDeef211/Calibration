@@ -159,7 +159,7 @@ namespace Core.Model.Reports
             PressureCalibrationResult result)
         {
             var table = new List<DegreeProbe>();
-            double errorCurrent = result.Errors.TestMaxError;
+            double errorCurrent = result.Errors.ControlMaxError;
 
             if (data.CalibrationIndexes.Length == 0)
             {
@@ -169,9 +169,9 @@ namespace Core.Model.Reports
 
             // Проверяем варианты вокруг текущих степеней.
             int pFrom = Math.Max(1, data.P_Pow - 1);
-            int pTo = Math.Min(4, data.P_Pow + 2);
+            int pTo = Math.Min(4, data.P_Pow + 1);
             int tFrom = Math.Max(0, data.T_Pow - 1);
-            int tTo = Math.Min(4, data.T_Pow + 2);
+            int tTo = Math.Min(4, data.T_Pow + 1);
 
             double bestError = double.MaxValue;
             int bestP = data.P_Pow;
@@ -194,11 +194,16 @@ namespace Core.Model.Reports
                         continue;
                     }
 
-                    table.Add(new DegreeProbe(pid, tid, Math.Abs(currentResult.Errors.CalibrationMaxError), Math.Abs(currentResult.Errors.TestMaxError)));
+                    table.Add(new DegreeProbe(pid, tid, 
+                        currentResult.Errors.CalibrationStandardError, 
+                        currentResult.FitReport.ConditionNumber, 
+                        currentResult.Errors.ControlStandardError,
+                        currentResult.Errors.ControlStandardDeviation,
+                        currentResult.Errors.ControlMeanError));
 
-                    if (Math.Abs(currentResult.Errors.TestMaxError) < bestError)
+                    if (Math.Abs(currentResult.Errors.ControlStandardError) < bestError)
                     {
-                        bestError = Math.Abs(currentResult.Errors.TestMaxError);
+                        bestError = Math.Abs(currentResult.Errors.ControlStandardError);
                         bestP = pid;
                         bestT = tid;
                     }
@@ -213,16 +218,16 @@ namespace Core.Model.Reports
             // Простейшая степень, укладывающаяся в допуск от лучшей.
             double threshold = bestError * DegreeToleranceFactor;
             DegreeProbe advised = table
-                .Where(t => t.ControlError <= threshold)
+                .Where(t => t.ControlStandardError <= threshold)
                 .OrderBy(t => t.Ppow + t.Tpow)
-                .ThenBy(t => t.ControlError)
+                .ThenBy(t => t.ControlStandardError)
                 .First();
 
             return new DegreeAnalysis(
                 advised.Ppow,
                 advised.Tpow,
                 errorCurrent,
-                advised.ControlError,
+                advised.ControlStandardError,
                 true,
                 table);
         }
@@ -306,6 +311,9 @@ namespace Core.Model.Reports
     public readonly record struct DegreeProbe(
         int Ppow,
         int Tpow,
-        double CalibrationError,
-        double ControlError);
+        double CalibrationStandardError,
+        double ConditionNumber,
+        double ControlStandardError,
+        double ControlStandardDeviation,
+        double ControlMeanError);
 }

@@ -7,23 +7,23 @@ namespace Core.Model.Reports
         /// <summary>
         /// Максимальная погрешность на всех точках
         /// </summary>
-        public double TestMaxError { get; init; }
+        public double ControlMaxError { get; init; }
         /// <summary>
         /// Среднеквадратичная погрешность на всех точках
         /// </summary>
-        public double TestStandardError { get; init; }
+        public double ControlStandardError { get; init; }
         /// <summary>
         /// Среднеквадратичный разброс погрешностей на всех точках
         /// </summary>
-        public double TestStandardDeviation { get; init; }
+        public double ControlStandardDeviation { get; init; }
         /// <summary>
         /// Систематический сдвиг на всех точках
         /// </summary>
-        public double TestMeanError { get; init; }
+        public double ControlMeanError { get; init; }
         /// <summary>
         /// Максимальная приведённая погрешность на всех точках
         /// </summary>
-        public double TestMaxRelativeError { get; init; }
+        public double ControlMaxRelativeError { get; init; }
 
 
         /// <summary>
@@ -63,11 +63,11 @@ namespace Core.Model.Reports
                 cal_ex[i] = ex[calibration_indexes[i]];
             }
 
-            TestMaxError = dx.Where(double.IsFinite).MaxBy(Math.Abs);
-            TestStandardError = GetRMS(dx);
-            TestStandardDeviation = GetSTD(dx);
-            TestMeanError = dx.Where(double.IsFinite).Average();
-            TestMaxRelativeError = ex.Where(double.IsFinite).MaxBy(Math.Abs);
+            ControlMaxError = dx.Where(double.IsFinite).MaxBy(Math.Abs);
+            ControlStandardError = GetRMS(dx);
+            ControlStandardDeviation = GetSTD(dx);
+            ControlMeanError = dx.Where(double.IsFinite).Average();
+            ControlMaxRelativeError = ex.Where(double.IsFinite).MaxBy(Math.Abs);
 
             CalibrationMaxError = cal_dx.Where(double.IsFinite).MaxBy(Math.Abs);
             CalibrationStandardError = GetRMS(cal_dx);
@@ -78,11 +78,11 @@ namespace Core.Model.Reports
 
         public Errors()
         {
-            TestMaxError = 0;
-            TestStandardError = 0;
-            TestStandardDeviation = 0;
-            TestMeanError = 0;
-            TestMaxRelativeError = 0;
+            ControlMaxError = 0;
+            ControlStandardError = 0;
+            ControlStandardDeviation = 0;
+            ControlMeanError = 0;
+            ControlMaxRelativeError = 0;
 
             CalibrationMaxError = 0;
             CalibrationStandardError = 0;

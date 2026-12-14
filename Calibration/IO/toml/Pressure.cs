@@ -347,11 +347,11 @@ namespace Calibration.IO.toml
             testTable.AddLeadingTriviaNewLine();
             AddKeyValue(testTable, "status", new StringValueSyntax(FormatStatus(testOk)));
             AddKeyValue(testTable, "error_info", new StringValueSyntax(testError));
-            AddKeyValue(testTable, "max_error", new FloatValueSyntax(result.Errors.TestMaxError), "Максимальная погрешность");
-            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.Errors.TestStandardError), "Общая среднеквадратичная погрешность");
-            AddKeyValue(testTable, "std_dev", new FloatValueSyntax(result.Errors.TestStandardDeviation), "Среднеквадратичный случайный разброс погрешностей");
-            AddKeyValue(testTable, "mean_error", new FloatValueSyntax(result.Errors.TestMeanError), "Систематический сдвиг");
-            AddKeyValue(testTable, "max_error_pct", new FloatValueSyntax(result.Errors.TestMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
+            AddKeyValue(testTable, "max_error", new FloatValueSyntax(result.Errors.ControlMaxError), "Максимальная погрешность");
+            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.Errors.ControlStandardError), "Общая среднеквадратичная погрешность");
+            AddKeyValue(testTable, "std_dev", new FloatValueSyntax(result.Errors.ControlStandardDeviation), "Среднеквадратичный случайный разброс погрешностей");
+            AddKeyValue(testTable, "mean_error", new FloatValueSyntax(result.Errors.ControlMeanError), "Систематический сдвиг");
+            AddKeyValue(testTable, "max_error_pct", new FloatValueSyntax(result.Errors.ControlMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
             doc.Tables.Add(testTable);
 
             // [math_stability]
@@ -385,16 +385,14 @@ namespace Calibration.IO.toml
                 ["share_percent"] = edge.SharePercent
             });
 
-            var degreeTable = recommendations.DegreeTable.Select(probe => new Dictionary<string, object?>
-            {
-                ["P_pow"] = (long)probe.Ppow,
-                ["T_pow"] = (long)probe.Tpow,
-                ["calibration_error"] = Math.Round(probe.CalibrationError, 3),
-                ["control_error"] = Math.Round(probe.ControlError, 3),
-                ["recommended"] = probe.Ppow == recommendations.PpowAdvised
-                      && probe.Tpow == recommendations.TpowAdvised
-                      && recommendations.DegreesAssessed
-            });
+            string rawDegreeText = CreateDegreeCsv(recommendations, data);
+
+            string escapedDegreeText = rawDegreeText.Replace("\"\"\"", "\\\"\"\"");
+
+            var DegreeToken = new SyntaxToken(TokenKind.StringMulti, $"\"\"\"\n{escapedDegreeText}\"\"\"");
+
+            var csvDegreeString = new StringValueSyntax { Token = DegreeToken };
+            var csvDegreeItem = new KeyValueSyntax("measurements_csv", csvDegreeString);            
 
             var recommendationsTable = new TableSyntax("recommendations");
             recommendationsTable.AddLeadingTriviaNewLine();
@@ -413,7 +411,7 @@ namespace Calibration.IO.toml
             AddKeyValue(recommendationsTable, "Tpow_advised", new IntegerValueSyntax(recommendations.TpowAdvised), "Рекомендуемая степень по температуре");
             AddKeyValue(recommendationsTable, "error_current", new FloatValueSyntax(recommendations.ErrorCurrent), "Ошибка на контроле при текущих степенях");
             AddKeyValue(recommendationsTable, "error_advised", new FloatValueSyntax(recommendations.ErrorAdvised), "Ошибка на контроле при рекомендуемых степенях");
-            AddKeyValue(recommendationsTable, "degree_table", ToValueSyntax(degreeTable, multilineArray: true), "Проверенные варианты степеней");
+            recommendationsTable.Items.Add(csvDegreeItem);
             doc.Tables.Add(recommendationsTable);
 
             // [polynomial]
@@ -495,7 +493,7 @@ namespace Calibration.IO.toml
             dataTable.AddLeadingTriviaNewLine();
             AddKeyValue(dataTable, "number_of_points", new IntegerValueSyntax(data.P_Adc.Length), "Общее количество точек");
 
-            string rawText = CreateCsvContent(data, result);
+            string rawText = CreateDataCsv(data, result);
 
             string escapedText = rawText.Replace("\"\"\"", "\\\"\"\"");
 
@@ -516,7 +514,7 @@ namespace Calibration.IO.toml
             Console.WriteLine(header + tomlText);
         }
 
-        private static string CreateCsvContent(PressureData data, PressureCalibrationResult result)
+        private static string CreateDataCsv(PressureData data, PressureCalibrationResult result)
         {
             var lines = new List<string>
             {
@@ -533,9 +531,42 @@ namespace Calibration.IO.toml
                     $"{data.P_Adc[i],-10:F3};   " +
                     $"{data.T_Adc[i],-10:F3};   " +
                     $"{data.P_Values[i],-10:F3};   " +
-                    $"{result.P[i],-10:F3};   " +
-                    $"{result.DP[i],-12:F6};    " +
+                    $"{result.P[i],-10:F3};  " +
+                    $"{result.DP[i],10:F6}   ;    " +
                     $"{norm_error_limit:F6}"); 
+            }
+            lines.Add("");
+            return string.Join("\n", lines);
+        }
+
+        private static string CreateDegreeCsv(Recommendations recommendations, PressureData data)
+        {
+            var lines = new List<string>
+            {
+                "info     p_pow  t_pow  calib_rms_error  condition_number   rms_error    std_dev_error    mean_error"
+            };
+            foreach (var probe in recommendations.DegreeTable)
+            {
+                bool ok = PressureValidator.CheckDegreeError(data, probe, out _);
+
+                bool current = probe.Ppow == data.P_Pow
+                      && probe.Tpow == data.T_Pow;
+
+                bool recomend = probe.Ppow == recommendations.PpowAdvised
+                      && probe.Tpow == recommendations.TpowAdvised
+                      && recommendations.DegreesAssessed;
+
+                string info = $"{(current ? "current   " : recomend ? "recommend " : ok ? "          " : "fail      "),-8}";
+
+                lines.Add(
+                    info +
+                    $"{probe.Ppow,2}     " +
+                    $"{probe.Tpow,2}     " +
+                    $"{probe.CalibrationStandardError,10:F5}          " +
+                    $"{probe.ConditionNumber,-13:F3}   " +
+                    $"{probe.ControlStandardError,7:F5}       " +
+                    $"{probe.ControlStandardDeviation, 8:F5}      " +
+                    $"{probe.ControlMeanError, 10:F5}");
             }
             lines.Add("");
             return string.Join("\n", lines);

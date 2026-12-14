@@ -296,11 +296,11 @@ namespace Calibration.IO.toml
             testTable.AddLeadingTriviaNewLine();
             AddKeyValue(testTable, "status", new StringValueSyntax(FormatStatus(testOk)));
             AddKeyValue(testTable, "error_info", new StringValueSyntax(testError));
-            AddKeyValue(testTable, "max_error", new FloatValueSyntax(result.Errors.TestMaxError), "Максимальная погрешность");
-            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.Errors.TestStandardError), "Общая среднеквадратичная погрешность");
-            AddKeyValue(testTable, "std_dev", new FloatValueSyntax(result.Errors.TestStandardDeviation), "Среднеквадратичный случайный разброс погрешностей");
-            AddKeyValue(testTable, "mean_error", new FloatValueSyntax(result.Errors.TestMeanError), "Систематический сдвиг");
-            AddKeyValue(testTable, "max_error_pct", new FloatValueSyntax(result.Errors.TestMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
+            AddKeyValue(testTable, "max_error", new FloatValueSyntax(result.Errors.ControlMaxError), "Максимальная погрешность");
+            AddKeyValue(testTable, "rms_error", new FloatValueSyntax(result.Errors.ControlStandardError), "Общая среднеквадратичная погрешность");
+            AddKeyValue(testTable, "std_dev", new FloatValueSyntax(result.Errors.ControlStandardDeviation), "Среднеквадратичный случайный разброс погрешностей");
+            AddKeyValue(testTable, "mean_error", new FloatValueSyntax(result.Errors.ControlMeanError), "Систематический сдвиг");
+            AddKeyValue(testTable, "max_error_pct", new FloatValueSyntax(result.Errors.ControlMaxRelativeError * 100), "Максимальная приведённая погрешность, %");
             doc.Tables.Add(testTable);
 
             // [math_stability]
