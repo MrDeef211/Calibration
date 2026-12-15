@@ -118,6 +118,8 @@ namespace Calibration.IO.toml
 
             int check_count = paramsBlock.GetInt("check_count", 100);
 
+            double accuracyMarginFactor = paramsBlock.GetDouble("accuracy_margin_factor", 0.8);
+
             TemperatureData temperatureData;
 
             if (paramsBlock.TryGetDouble("accuracy_class", out double? accuracy_class))
@@ -135,6 +137,7 @@ namespace Calibration.IO.toml
                     [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                     check_count,
                     accuracy_class.Value,
+                    accuracyMarginFactor,
                     reference_accuracy
                 );
             }

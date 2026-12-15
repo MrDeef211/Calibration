@@ -128,6 +128,7 @@
             double[] adc_range_t,
             int checkCount,
             double accuracyClass,
+            double accuracyMarginFactor = 0.8,
             double referenceAccuracyClass = 0)
         {
             Normalize = normalize;
@@ -141,11 +142,11 @@
             CheckCount = checkCount;
             double y = Math.Sqrt(accuracyClass * accuracyClass - referenceAccuracyClass * referenceAccuracyClass);
             double k = (adc_range_t[1] - adc_range_t[0]) / 100;
-            LimitMaxError = 0.8 * y * k;
+            LimitMaxError = accuracyMarginFactor * y * k;
             LimitStandardError = LimitMaxError / 3;
             LimitStandardDeviation = LimitStandardError * 0.75;
             LimitMeanError = LimitStandardError * 0.5;
-            LimitMaxRelativeError = y * 0.8;
+            LimitMaxRelativeError = y * accuracyMarginFactor;
         }
 
         public TemperatureData()

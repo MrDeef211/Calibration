@@ -63,8 +63,11 @@ namespace Calibration.IO.cal
             }
 
             string tomlContent = TomlSerializer.Serialize(root, CalibrationTomlContext.Default.TomlTable);
-            string formattedToml = Regex.Replace(tomlContent, @"(?<!\A)^(\[)", "\n$1", RegexOptions.Multiline);
+            string withoutSectionQuotes = Regex.Replace(tomlContent, @"^\[""([^""]+)""\]", "[$1]", RegexOptions.Multiline);
+            string withoutKeyQuotes = Regex.Replace(withoutSectionQuotes, @"^""([^""]+)""(\s*=)", "$1$2", RegexOptions.Multiline);
+            string formattedToml = Regex.Replace(withoutKeyQuotes, @"(?<!\A)^(\[)", "\n$1", RegexOptions.Multiline);
             File.WriteAllText(outputFile, formattedToml);
+
         }
 
     }
