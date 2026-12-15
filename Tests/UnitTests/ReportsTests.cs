@@ -171,8 +171,8 @@ namespace Tests.UnitTests
                 "C",
                 adc,
                 values,
-                range ?? [0, 100],
                 adcRange ?? [2700, 3900],
+                range ?? [0, 100],
                 100,
                 limitMaxError,
                 limitStandardError,
@@ -698,15 +698,15 @@ namespace Tests.UnitTests
             {
                 LimitMaxError = 1.0,
                 LimitStandardError = 1.0,
-                LimitMaxRelativeError = 0.1
+                LimitMaxRelativeError = 1.0
             };
-            var metrics = new Errors([0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 2, 3]);
+            var metrics = new Errors([0, 1, 2, 3], [0, 1, 2, 3], [0, 1, 1, 1]);
 
             var result = new PressureCalibrationResult()
             {
                 Errors = metrics,
                 DP = [0, 1, 2, 3],
-                EP = [0, 1, 2, 3]
+                EP = [0, 0.01, 0.01, 0.01]
             };
 
             var verdict = PressureValidator.CheckTestError(parameters, result, out string error);
@@ -714,12 +714,31 @@ namespace Tests.UnitTests
             Assert.False(verdict);
             Assert.Contains("Абсолютная погрешность больше допустимой", error);
             Assert.Contains("Систематический сдвиг больше допустимого", error);
-            Assert.Contains("Приведённая погрешность больше допустимой", error);
 
             verdict = PressureValidator.CheckCalibrationError(parameters, result, out error);
 
             Assert.False(verdict);
             Assert.Contains("Абсолютная погрешность больше допустимой", error);
+            Assert.Contains("Систематический сдвиг больше допустимого", error);
+
+            metrics = new Errors([0, 1, 2, 3], [0, 1, 1, 1], [0, 1, 2, 3]);
+
+            result = new PressureCalibrationResult()
+            {
+                Errors = metrics,
+                DP = [0, 1, 1, 1],
+                EP = [0, 1, 2, 3]
+            };
+
+            verdict = PressureValidator.CheckTestError(parameters, result, out error);
+
+            Assert.False(verdict);
+            Assert.Contains("Систематический сдвиг больше допустимого", error);
+            Assert.Contains("Приведённая погрешность больше допустимой", error);
+
+            verdict = PressureValidator.CheckCalibrationError(parameters, result, out error);
+
+            Assert.False(verdict);
             Assert.Contains("Систематический сдвиг больше допустимого", error);
             Assert.Contains("Приведённая погрешность больше допустимой", error);
         }
@@ -764,8 +783,8 @@ namespace Tests.UnitTests
                 "C",
                 adc,
                 values,
-                range ?? [0, 100],
                 adcRange ?? [2700, 3900],
+                range ?? [0, 100],
                 100,
                 limitMaxError,
                 limitStandardError,

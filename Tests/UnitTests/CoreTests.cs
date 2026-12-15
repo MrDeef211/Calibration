@@ -222,10 +222,10 @@ namespace Tests.UnitTests
             var data = Create(accuracyClass: 0.5, referenceAccuracyClass: 0.3);
 
             double y = Math.Sqrt(0.5 * 0.5 - 0.3 * 0.3);
-            double k = (3900.0 - 2700.0) / 100.0;
+            double k = (100 - 0) / 100.0;
 
-            Assert.Equal(0.8 * y * k, data.LimitMaxError, 12);            // 3.84
-            Assert.Equal(y * 0.8, data.LimitMaxRelativeError, 12);    // 0.32
+            Assert.Equal(0.8 * y * k, data.LimitMaxError, 12);           
+            Assert.Equal(y * 0.8, data.LimitMaxRelativeError, 12);    
             Assert.Equal(data.LimitMaxError / 3, data.LimitStandardError, 12);
             Assert.Equal(data.LimitStandardError * 0.75, data.LimitStandardDeviation, 12);
             Assert.Equal(data.LimitStandardError * 0.5, data.LimitMeanError, 12);
@@ -238,17 +238,17 @@ namespace Tests.UnitTests
             var data = Create(accuracyClass: 1.0);
 
             double y = 1.0;
-            double k = (3900.0 - 2700.0) / 100.0; // 12
+            double k = (100 - 0) / 100.0; // 12
 
             Assert.Equal(0.8 * y * k, data.LimitMaxError, 12);            // 9.6, а не 0.8
             Assert.Equal(y * 0.8, data.LimitMaxRelativeError, 12);    // 0.8
         }
 
         [Fact]
-        public void ValueRangeDoesNotAffectMaxError()
+        public void ADCRangeDoesNotAffectMaxError()
         {
-            var narrow = Create(accuracyClass: 1.0, range_t: [0, 100]);
-            var wide = Create(accuracyClass: 1.0, range_t: [0, 500]);
+            var narrow = Create(accuracyClass: 1.0, adc_range_t: [0, 100]);
+            var wide = Create(accuracyClass: 1.0, adc_range_t: [0, 500]);
 
             Assert.Equal(narrow.LimitMaxError, wide.LimitMaxError, 12);
             Assert.Equal(narrow.LimitStandardError, wide.LimitStandardError, 12);
