@@ -174,6 +174,7 @@ namespace Calibration.IO.toml
                     [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                     check_grid,
                     accuracy_class.Value,
+                    accuracyMarginFactor,
                     reference_accuracy,
                     temperatureCoefficient
                 );
