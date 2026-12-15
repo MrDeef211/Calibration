@@ -559,6 +559,9 @@ namespace Calibration.IO.toml
 
                 string info = $"{(current ? "current   " : recomend ? "recommend " : ok ? "          " : "fail      "),-8}";
 
+                if (current && recomend)
+                    lines.Insert(0, "Текущие степени являются лучшими");
+
                 lines.Add(
                     info +
                     $"{probe.Ppow,2}     " +

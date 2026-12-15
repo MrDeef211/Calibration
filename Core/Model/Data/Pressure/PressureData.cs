@@ -155,7 +155,7 @@
 
                 for (int i = 0; i < T_Values.Length; i++)
                 {
-                    double deltaT = Math.Abs(T_Values[i] - 0);
+                    double deltaT = Math.Abs(T_Values[i]);
                     double pointMaxLimit = LimitMaxRelativeError + (TemperatureCoefficient * deltaT);
                     sumSquares += pointMaxLimit * pointMaxLimit;
                 }

@@ -41,6 +41,7 @@ namespace Core.Model
                     maxAbsOk = false;
                     maxAbsDetails =
                         $" (точка {index}: погрешность {absError:G}, допуск {allowedAbs:G})";
+                    break;
                 }
 
                 var relErrorPercent = Math.Abs(result.EP[index]) * 100.0;
@@ -50,10 +51,9 @@ namespace Core.Model
                     maxRelOk = false;
                     maxRelDetails =
                         $" (точка {index}: погрешность {relErrorPercent:G} %, допуск {allowedRelPercent:G} %)";
+                    break;
                 }
 
-                if (!maxAbsOk && !maxRelOk)
-                    break;
             }
 
             if (!maxAbsOk)
@@ -107,6 +107,8 @@ namespace Core.Model
                     maxAbsOk = false;
                     maxAbsDetails =
                         $" (точка {index}: погрешность {absError:G}, допуск {allowedAbs:G})";
+
+                    break;
                 }
 
                 var relErrorPercent = Math.Abs(result.EP[index]) * 100.0;
@@ -116,20 +118,18 @@ namespace Core.Model
                     maxRelOk = false;
                     maxRelDetails =
                         $" (точка {index}: погрешность {relErrorPercent:G} %, допуск {allowedRelPercent:G} %)";
-                }
-
-                if (!maxAbsOk && !maxRelOk)
                     break;
+                }
             }
 
             if (!maxAbsOk)
                 errorsList.Add("Абсолютная погрешность больше допустимой " + maxAbsDetails);
 
-            if (Math.Abs(result.Errors.ControlMeanError) > data.LimitMeanError)
-                errorsList.Add("Систематический сдвиг больше допустимого");
-
             if (!maxRelOk)
                 errorsList.Add("Приведённая погрешность больше допустимой " + maxRelDetails);
+
+            if (Math.Abs(result.Errors.ControlMeanError) > data.LimitMeanError)
+                errorsList.Add("Систематический сдвиг больше допустимого");
 
             errors = errorsList.Count == 0
                 ? "Ошибок нет"
@@ -144,8 +144,6 @@ namespace Core.Model
             out string errors)
         {
             var errorsList = new List<string>();
-
-
 
             if (Math.Abs(probe.CalibrationStandardError) > data.NormalRmsLimit)
                 errorsList.Add("Среднеквадратичная погрешность калибровочных данных больше допустимой");

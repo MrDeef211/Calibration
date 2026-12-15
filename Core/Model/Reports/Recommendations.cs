@@ -159,7 +159,7 @@ namespace Core.Model.Reports
             PressureCalibrationResult result)
         {
             var table = new List<DegreeProbe>();
-            double errorCurrent = result.Errors.ControlMaxError;
+            double errorCurrent = result.Errors.ControlStandardError;
 
             if (data.CalibrationIndexes.Length == 0)
             {
