@@ -20,7 +20,7 @@ namespace Calibration.IO.cal
 
             var root = new TomlTable();
 
-            if (pResult?.Coefficients.Length == 12)
+            if (pResult?.Coefficients.Length == 12 && pData is not null)
             {
 
 
@@ -51,7 +51,7 @@ namespace Calibration.IO.cal
                 root["P (T)"] = PT;
             }
 
-            if (tResult?.Coefficients.Length <= 3)
+            if (tResult?.Coefficients.Length <= 3 && tData is not null)
             {
                 var T = new TomlTable
                 {
