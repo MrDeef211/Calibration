@@ -177,11 +177,11 @@
             double[] t_adc,
             double[] refer_p,
             double[] refer_t,
-            double[] adc_range_p,
-            double[] adc_range_t,
+            double[]? adc_range_p,
+            double[]? adc_range_t,
             double[] range_p,
             double[] range_t,
-            int[] checkGrid,
+            int[]? checkGrid,
             double limitMaxError,
             double limitStandardError,
             double limitStandardDeviation,
@@ -199,11 +199,11 @@
             T_Adc = t_adc;
             P_Values = refer_p;
             T_Values = refer_t;
-            Adc_Range_p = adc_range_p;
-            Adc_Range_t = adc_range_t;
+            Adc_Range_p = adc_range_p ?? [Calibration_P_Adc.Min() - 10, Calibration_P_Adc.Max() + 10];
+            Adc_Range_t = adc_range_t ?? [Calibration_T_Adc.Min() - 10, Calibration_T_Adc.Max() + 10];
             Range_p = range_p;
             Range_t = range_t;
-            CheckGrid = checkGrid;
+            CheckGrid = checkGrid ?? [100, 100];
             LimitMaxError = limitMaxError;
             LimitStandardError = limitStandardError;
             LimitStandardDeviation = limitStandardDeviation;
@@ -223,11 +223,11 @@
             double[] t_adc,
             double[] refer_p,
             double[] refer_t,
-            double[] adc_range_p,
-            double[] adc_range_t,
+            double[]? adc_range_p,
+            double[]? adc_range_t,
             double[] range_p,
             double[] range_t,
-            int[] checkGrid,
+            int[]? checkGrid,
             double accuracyClass,
             double accuracyMarginFactor = 0.8,
             double referenceAccuracyClass = 0,
@@ -243,11 +243,11 @@
             T_Adc = t_adc;
             P_Values = refer_p;
             T_Values = refer_t;
-            Adc_Range_p = adc_range_p;
-            Adc_Range_t = adc_range_t;
+            Adc_Range_p = adc_range_p ?? [Calibration_P_Adc.Min() - 10, Calibration_P_Adc.Max() + 10];
+            Adc_Range_t = adc_range_t ?? [Calibration_T_Adc.Min() - 10, Calibration_T_Adc.Max() + 10];
             Range_p = range_p;
             Range_t = range_t;
-            CheckGrid = checkGrid;
+            CheckGrid = checkGrid ?? [100, 100];
             double y = Math.Sqrt(accuracyClass * accuracyClass - referenceAccuracyClass * referenceAccuracyClass);
             double k = (range_p[1] - range_p[0]) / 100;
             LimitMaxError = accuracyMarginFactor * y * k;

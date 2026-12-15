@@ -140,14 +140,6 @@ namespace Calibration.IO.toml
             TomlArray adc_range_t = (TomlArray)paramsBlock["adc_range_t"];
             TomlArray range_p = (TomlArray)paramsBlock["range_p"];
             TomlArray range_t = (TomlArray)paramsBlock["range_t"];
-            int[] check_grid = [100, 100];
-
-            try
-            {
-                TomlArray check_gridT = (TomlArray)paramsBlock["check_grid"];
-                check_grid = [.. check_gridT.Select(x => Convert.ToInt32(x, CultureInfo.InvariantCulture))];
-            }
-            catch { }
 
             double accuracyMarginFactor = paramsBlock.GetDouble("accuracy_margin_factor", 0.8);
             double temperatureCoefficient = paramsBlock.GetDouble("temperature_coefficient", 0.002);
@@ -168,11 +160,11 @@ namespace Calibration.IO.toml
                     t_adc,
                     p_ref,
                     t_ref,
-                    [.. adc_range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                    [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    paramsBlock.GetArray<double>("adc_range_p"),
+                    paramsBlock.GetArray<double>("adc_range_t"),
                     [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                     [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                    check_grid,
+                    paramsBlock.GetArray<int>("check_grid", [100, 100]),
                     accuracy_class.Value,
                     accuracyMarginFactor,
                     reference_accuracy,
@@ -192,11 +184,11 @@ namespace Calibration.IO.toml
                     t_adc,
                     p_ref,
                     t_ref,
-                    [.. adc_range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                    [.. adc_range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
+                    paramsBlock.GetArray<double>("adc_range_p"),
+                    paramsBlock.GetArray<double>("adc_range_t"),
                     [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                     [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                    check_grid,
+                    paramsBlock.GetArray<int>("check_grid", [100, 100]),
                     Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
                     Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
                     Convert.ToDouble(paramsBlock["std_dev_limit"], CultureInfo.InvariantCulture),
@@ -520,7 +512,7 @@ namespace Calibration.IO.toml
         {
             var lines = new List<string>
             {
-                "callib;   adc_p     ;    adc_tp   ; reference_p ;   value_p   ;    error_p    ;  norm_error_limit" 
+                "callib;   adc_p     ;    adc_tp   ; reference_t ; reference_p ;   value_p   ;    error_p    ;  norm_error_limit"
             };
             for (int i = 0; i < data.P_Adc.Length; i++)
             {
@@ -532,6 +524,7 @@ namespace Calibration.IO.toml
                     $"{(isCalib ? "true" : ""),-6};   " +
                     $"{data.P_Adc[i],-10:F3};   " +
                     $"{data.T_Adc[i],-10:F3};   " +
+                    $"{data.T_Values[i],-10:F3};   " +
                     $"{data.P_Values[i],-10:F3};   " +
                     $"{result.P[i],-10:F3};  " +
                     $"{result.DP[i],10:F6}   ;    " +

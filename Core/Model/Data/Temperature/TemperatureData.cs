@@ -92,9 +92,9 @@
             string unit_t,
             double[] adc,
             double[] values,
+            double[]? adc_range_t,
             double[] range_t,
-            double[] adc_Range_t,
-            int checkCount,
+            int? checkCount,
             double limitMaxError,
             double limitStandardError,
             double limitStandardDeviation,
@@ -108,8 +108,8 @@
             T_Adc = adc;
             T_Values = values;
             Range_t = range_t;
-            Adc_Range_t = adc_Range_t;
-            CheckCount = checkCount;
+            Adc_Range_t = adc_range_t ?? [Calibration_T_Adc.Min() - 10, Calibration_T_Adc.Max() + 10];
+            CheckCount = checkCount ?? 100;
             LimitMaxError = limitMaxError;
             LimitStandardError = limitStandardError;
             LimitStandardDeviation = limitStandardDeviation;
@@ -124,9 +124,9 @@
             string unit_t,
             double[] adc,
             double[] values,
+            double[]? adc_range_t,
             double[] range_t,
-            double[] adc_range_t,
-            int checkCount,
+            int? checkCount,
             double accuracyClass,
             double accuracyMarginFactor = 0.8,
             double referenceAccuracyClass = 0)
@@ -138,10 +138,10 @@
             T_Adc = adc;
             T_Values = values;
             Range_t = range_t;
-            Adc_Range_t = adc_range_t;
-            CheckCount = checkCount;
+            Adc_Range_t = adc_range_t ?? [Calibration_T_Adc.Min() - 10, Calibration_T_Adc.Max() + 10];
+            CheckCount = checkCount ?? 100;
             double y = Math.Sqrt(accuracyClass * accuracyClass - referenceAccuracyClass * referenceAccuracyClass);
-            double k = (adc_range_t[1] - adc_range_t[0]) / 100;
+            double k = (range_t[1] - range_t[0]) / 100;
             LimitMaxError = accuracyMarginFactor * y * k;
             LimitStandardError = LimitMaxError / 3;
             LimitStandardDeviation = LimitStandardError * 0.75;
