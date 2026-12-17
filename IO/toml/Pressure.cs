@@ -1,7 +1,6 @@
 ﻿using Core.Model;
 using Core.Model.Data;
 using Core.Model.Data.Pressure;
-using Core.Model.Data.Temperature;
 using Core.Model.Exceptions;
 using Core.Model.Reports;
 using System.Globalization;
@@ -10,12 +9,12 @@ using System.Text.RegularExpressions;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Syntax;
-using static Calibration.IO.toml.IOBase;
+using static IO.toml.IOBase;
 
 [assembly: InternalsVisibleTo("Tests")]
-namespace Calibration.IO.toml
+namespace IO.toml
 {
-    internal static partial class Pressure
+    public static partial class Pressure
     {
         #region Чтение        
 
@@ -312,7 +311,7 @@ namespace Calibration.IO.toml
             AddKeyValue(paramsTable, "rms_error_limit", new FloatValueSyntax(data.LimitStandardError), "Допуск общей среднеквадратичной погрешности");
             AddKeyValue(paramsTable, "std_dev_limit", new FloatValueSyntax(data.LimitStandardDeviation), "Допуск случайного разброса/шума");
             AddKeyValue(paramsTable, "mean_error_limit", new FloatValueSyntax(data.LimitMeanError), "Допуск систематического сдвига");
-            AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск приведённой погрешности, %");            
+            AddKeyValue(paramsTable, "max_error_pct_limit", new FloatValueSyntax(data.LimitMaxRelativeError), "Допуск приведённой погрешности, %");
             doc.Tables.Add(paramsTable);
 
 
@@ -386,7 +385,7 @@ namespace Calibration.IO.toml
             var DegreeToken = new SyntaxToken(TokenKind.StringMulti, $"\"\"\"\n{escapedDegreeText}\"\"\"");
 
             var csvDegreeString = new StringValueSyntax { Token = DegreeToken };
-            var csvDegreeItem = new KeyValueSyntax("measurements_csv", csvDegreeString);            
+            var csvDegreeItem = new KeyValueSyntax("measurements_csv", csvDegreeString);
 
             var recommendationsTable = new TableSyntax("recommendations");
             recommendationsTable.AddLeadingTriviaNewLine();
@@ -516,8 +515,8 @@ namespace Calibration.IO.toml
             };
             for (int i = 0; i < data.P_Adc.Length; i++)
             {
-                double norm_error_limit = 
-                    data.LimitMaxError 
+                double norm_error_limit =
+                    data.LimitMaxError
                     + Math.Abs(data.T_Values[i]) * data.TemperatureCoefficient * (data.Range_p[1] - data.Range_p[0]) / 100;
                 bool isCalib = data.CalibrationIndexes.Contains(i);
                 lines.Add(
@@ -528,7 +527,7 @@ namespace Calibration.IO.toml
                     $"{data.P_Values[i],-10:F3};   " +
                     $"{result.P[i],-10:F3};  " +
                     $"{result.DP[i],10:F6}   ;    " +
-                    $"{norm_error_limit:F6}"); 
+                    $"{norm_error_limit:F6}");
             }
             lines.Add("");
             return string.Join("\n", lines);
@@ -563,8 +562,8 @@ namespace Calibration.IO.toml
                     $"{probe.CalibrationStandardError,10:F5}          " +
                     $"{probe.ConditionNumber,-13:F3}   " +
                     $"{probe.ControlStandardError,7:F5}       " +
-                    $"{probe.ControlStandardDeviation, 8:F5}      " +
-                    $"{probe.ControlMeanError, 10:F5}");
+                    $"{probe.ControlStandardDeviation,8:F5}      " +
+                    $"{probe.ControlMeanError,10:F5}");
             }
             lines.Add("");
             return string.Join("\n", lines);

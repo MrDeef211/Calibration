@@ -14,6 +14,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решен
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "Tests\Tests.csproj", "{2DD81FE5-970F-4A44-982C-80770CDC155D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IO", "IO\IO.csproj", "{0BBB565D-8AF4-4341-AED8-6DBF13981AE7}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,12 @@ Global
 		{2DD81FE5-970F-4A44-982C-80770CDC155D}.Release|Any CPU.Build.0 = Release|Any CPU
 		{2DD81FE5-970F-4A44-982C-80770CDC155D}.Visual|Any CPU.ActiveCfg = Release|Any CPU
 		{2DD81FE5-970F-4A44-982C-80770CDC155D}.Visual|Any CPU.Build.0 = Release|Any CPU
+		{0BBB565D-8AF4-4341-AED8-6DBF13981AE7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0BBB565D-8AF4-4341-AED8-6DBF13981AE7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0BBB565D-8AF4-4341-AED8-6DBF13981AE7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0BBB565D-8AF4-4341-AED8-6DBF13981AE7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0BBB565D-8AF4-4341-AED8-6DBF13981AE7}.Visual|Any CPU.ActiveCfg = Release|Any CPU
+		{0BBB565D-8AF4-4341-AED8-6DBF13981AE7}.Visual|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

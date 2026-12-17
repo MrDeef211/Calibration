@@ -10,9 +10,9 @@ using Tomlyn.Serialization;
 using Tomlyn.Syntax;
 
 [assembly: InternalsVisibleTo("Tests")]
-namespace Calibration.IO.toml
+namespace IO.toml
 {
-    internal static class IOBase
+    public static class IOBase
     {
         public static void PrintHelp()
         {
@@ -239,7 +239,7 @@ namespace Calibration.IO.toml
     }
 
     [TomlSerializable(typeof(TomlTable))]
-    internal partial class CalibrationTomlContext : TomlSerializerContext
+    public partial class CalibrationTomlContext : TomlSerializerContext
     {
     }
 }

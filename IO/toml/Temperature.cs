@@ -9,12 +9,12 @@ using System.Text.RegularExpressions;
 using Tomlyn;
 using Tomlyn.Model;
 using Tomlyn.Syntax;
-using static Calibration.IO.toml.IOBase;
+using static IO.toml.IOBase;
 
 [assembly: InternalsVisibleTo("Tests")]
-namespace Calibration.IO.toml
+namespace IO.toml
 {
-    internal static partial class Temperature
+    public static partial class Temperature
     {
         #region Чтение        
 

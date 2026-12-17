@@ -1,14 +1,13 @@
-﻿using Calibration.IO.cal;
-using Calibration.IO.ini;
-using Calibration.IO.toml;
-using Core;
+﻿using Core;
 using Core.Model.Data;
 using Core.Model.Data.Pressure;
 using Core.Model.Data.Temperature;
 using Core.Model.Exceptions;
 using Core.Model.Reports;
+using IO.cal;
+using IO.ini;
+using IO.toml;
 using System.Diagnostics.CodeAnalysis;
-using System.Formats.Tar;
 using System.Runtime.CompilerServices;
 using Tomlyn;
 using Tomlyn.Model;
@@ -20,16 +19,16 @@ internal class Program
     {
         Pressure,
         Temperature,
-        All, 
+        All,
         Unknown
     }
 
     private sealed record RunOptions(
-        bool Help, 
-        CalibrateType Type, 
-        string? InputFile, 
-        string? BaseOutputFile, 
-        bool GenerateCal = false, 
+        bool Help,
+        CalibrateType Type,
+        string? InputFile,
+        string? BaseOutputFile,
+        bool GenerateCal = false,
         bool GenerateIni = false
     );
 
@@ -136,13 +135,13 @@ internal class Program
             (generateCal, generateIni) = DetectFilesFromFile(DefaultInputFile);
 
             return new RunOptions(
-                false, detectedType, DefaultInputFile, 
-                BuildDefaultOutputName(DefaultInputFile), 
+                false, detectedType, DefaultInputFile,
+                BuildDefaultOutputName(DefaultInputFile),
                 generateCal, generateIni
             );
         }
 
-        string firstArg = args[0];        
+        string firstArg = args[0];
 
         if (IsHelp(firstArg))
             return new RunOptions(true, CalibrateType.Unknown, null, null);
@@ -163,7 +162,7 @@ internal class Program
             {
                 outputFile = args[1];
                 flagsPosition = 2;
-            }            
+            }
         }
         else
         {
@@ -185,7 +184,7 @@ internal class Program
             bool temp = false;
             foreach (string arg in args[flagsPosition..])
             {
-                switch(arg)
+                switch (arg)
                 {
                     case "--temperature":
                     case "-temp":
@@ -239,15 +238,15 @@ internal class Program
             return (false, false);
         }
 
-        if (root?.TryGetValue("identification", out object? idObj) == true 
+        if (root?.TryGetValue("identification", out object? idObj) == true
             && idObj is TomlTable idBlock)
         {
-            bool hasCal = idBlock.TryGetValue("generate_cal", out object? generate_cal_obj) 
+            bool hasCal = idBlock.TryGetValue("generate_cal", out object? generate_cal_obj)
                 && generate_cal_obj is string generate_cal
                 && generate_cal == "true";
 
-            bool hasIni = idBlock.TryGetValue("generate_ini", out object? generate_ini_obj) 
-                && generate_ini_obj is string generate_ini 
+            bool hasIni = idBlock.TryGetValue("generate_ini", out object? generate_ini_obj)
+                && generate_ini_obj is string generate_ini
                 && generate_ini == "true";
 
             return (hasCal, hasIni);
@@ -269,19 +268,19 @@ internal class Program
             return CalibrateType.All;
         }
 
-        if (root?.TryGetValue("identification", out object? idObj) == true 
+        if (root?.TryGetValue("identification", out object? idObj) == true
             && idObj is TomlTable idBlock)
         {
             bool isPressure = idBlock.TryGetValue(
-                    "calibrate_pressure", 
-                    out object? calibrate_pressure_obj) 
-                && calibrate_pressure_obj is string calibrate_pressure 
+                    "calibrate_pressure",
+                    out object? calibrate_pressure_obj)
+                && calibrate_pressure_obj is string calibrate_pressure
                 && calibrate_pressure == "true";
 
             bool isTemperature = idBlock.TryGetValue(
-                    "calibrate_temperature", 
-                    out object? calibrate_temperature_obj) 
-                && calibrate_temperature_obj is string calibrate_temperature 
+                    "calibrate_temperature",
+                    out object? calibrate_temperature_obj)
+                && calibrate_temperature_obj is string calibrate_temperature
                 && calibrate_temperature == "true";
 
 
@@ -296,8 +295,8 @@ internal class Program
     }
 
     private static bool RunPressureCalibration(
-        string inputFile, 
-        string outputFile, 
+        string inputFile,
+        string outputFile,
         bool solo,
         [NotNullWhen(true)] out PressureData? data,
         [NotNullWhen(true)] out PressureCalibrationResult? result)
@@ -337,12 +336,12 @@ internal class Program
             Pressure.Write(id, ex, BuildErrorPath(outputFile));
             result = null;
             return false;
-        }        
+        }
     }
 
     private static bool RunTemperatureCalibration(
-        string inputFile, 
-        string outputFile, 
+        string inputFile,
+        string outputFile,
         bool solo,
         [NotNullWhen(true)] out TemperatureData? data,
         [NotNullWhen(true)] out TemperatureCalibrationResult? result)
@@ -419,7 +418,7 @@ internal class Program
          fileName.EndsWith(".toml", StringComparison.OrdinalIgnoreCase) ||
         fileName.EndsWith(".calib", StringComparison.OrdinalIgnoreCase));
 
-    private static bool IsHelp(string? arg) => 
+    private static bool IsHelp(string? arg) =>
         !string.IsNullOrWhiteSpace(arg) && arg.ToLowerInvariant() switch
         {
             "-h" or "-help" or "\\?" or "-?" or "?" => true,

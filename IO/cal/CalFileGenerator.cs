@@ -1,11 +1,11 @@
-﻿using Calibration.IO.toml;
-using Core.Model.Data.Pressure;
+﻿using Core.Model.Data.Pressure;
 using Core.Model.Data.Temperature;
+using IO.toml;
 using System.Text.RegularExpressions;
 using Tomlyn;
 using Tomlyn.Model;
 
-namespace Calibration.IO.cal
+namespace IO.cal
 {
     public class CalFileGenerator
     {

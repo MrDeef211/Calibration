@@ -20,32 +20,46 @@ namespace Core.Model.Reports
 
         /// <summary>Число калибровочных точек.</summary>
         public int CalibrationPointCount { get; init; }
+
         /// <summary>Число контрольных точек (по ним оценивается качество).</summary>
         public int ControlPointCount { get; init; }
+
         /// <summary>Число различных температурных уровней в калибровке.</summary>
         public int TemperatureLevels { get; init; }
+
         /// <summary>Разрывы в покрытии по температуре (значимые).</summary>
         public required IReadOnlyList<CoverageGap> CoverageGaps { get; init; }
+
         /// <summary>Непокрытые края рабочего диапазона.</summary>
         public required IReadOnlyList<CoverageEdge> CoverageEdges { get; init; }
+
         /// <summary>Текущая степень по давлению.</summary>
         public int PpowCurrent { get; init; }
+
         /// <summary>Текущая степень по температуре.</summary>
         public int TpowCurrent { get; init; }
+
         /// <summary>Рекомендуемая степень по давлению.</summary>
         public int PpowAdvised { get; init; }
+
         /// <summary>Рекомендуемая степень по температуре.</summary>
         public int TpowAdvised { get; init; }
+
         /// <summary>Ошибка на контроле при текущих степенях.</summary>
         public double ErrorCurrent { get; init; }
+
         /// <summary>Ошибка на контроле при рекомендуемых степенях.</summary>
         public double ErrorAdvised { get; init; }
+
         /// <summary>Проверенные варианты степеней.</summary>
         public required IReadOnlyList<DegreeProbe> DegreeTable { get; init; }
+
         /// <summary>Рекомендация по точкам в текстовом виде.</summary>
         public required string PointsAdvice { get; init; }
+
         /// <summary>Рекомендация по степеням в текстовом виде.</summary>
         public required string DegreeAdvice { get; init; }
+
         /// <summary>Оценка степеней возможна только при наличии контрольных точек.</summary>
         public bool DegreesAssessed => ControlPointCount > 0;
 
