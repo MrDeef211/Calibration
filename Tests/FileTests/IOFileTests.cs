@@ -1,7 +1,8 @@
-﻿using IO.toml;
+﻿using Calibration;
 using Core;
 using Core.Model.Data;
 using Core.Model.Reports;
+using IO.toml;
 using System.Reflection;
 
 namespace Tests.FileTests
@@ -555,7 +556,7 @@ namespace Tests.FileTests
 
         private static Type ProgramType()
         {
-            var asm = typeof(IOBase).Assembly;
+            var asm = typeof(CalibrationAssemblyPointer).Assembly;
             return asm.GetTypes().First(t => t.Name == "Program" && t.Namespace is null or "");
         }
 
