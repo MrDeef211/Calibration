@@ -10,7 +10,7 @@ namespace Calibration.IO.toml
 {
     public static class TomlTableExtensions
     {
-        public static int GetInt(this TomlTable table, string key, int defaultValue = 0)
+        public static int GetIntOrDefault(this TomlTable table, string key, int defaultValue = 0)
         {
             if (table.TryGetInt(key, out var value) && value is not null)
             {
@@ -30,7 +30,7 @@ namespace Calibration.IO.toml
             return false;
         }
 
-        public static double GetDouble(this TomlTable table, string key, double defaultValue = 0.0)
+        public static double GetDoubleOrDefault(this TomlTable table, string key, double defaultValue = 0.0)
         {
             if (table.TryGetDouble(key, out var value) && value is not null)
             {
@@ -50,7 +50,7 @@ namespace Calibration.IO.toml
             return false;
         }
 
-        public static T[]? GetArray<T>(this TomlTable table, string key, T[]? defaultValue = null)
+        public static T[]? GetArrayOrDefault<T>(this TomlTable table, string key, T[]? defaultValue = null)
         {
             if (table.TryGetArray<T>(key, out var value) && value is not null)
             {

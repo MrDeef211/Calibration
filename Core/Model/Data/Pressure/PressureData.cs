@@ -147,7 +147,7 @@
         public int CalibrationCount => CalibrationIndexes.Length;
         public int TestCount => P_Values.Length;
 
-        public double NormalRmsLimit
+        public double LimitNormalRms
         {
             get
             {

@@ -116,15 +116,15 @@ namespace Calibration.IO.toml
             TomlArray adc_range_t = (TomlArray)paramsBlock["adc_range_t"];
             TomlArray range_t = (TomlArray)paramsBlock["range_t"];
 
-            int check_count = paramsBlock.GetInt("check_count", 100);
+            int check_count = paramsBlock.GetIntOrDefault("check_count", 100);
 
-            double accuracyMarginFactor = paramsBlock.GetDouble("accuracy_margin_factor", 0.8);
+            double accuracyMarginFactor = paramsBlock.GetDoubleOrDefault("accuracy_margin_factor", 0.8);
 
             TemperatureData temperatureData;
 
             if (paramsBlock.TryGetDouble("accuracy_class", out double? accuracy_class))
             {
-                double reference_accuracy = paramsBlock.GetDouble("reference_accuracy");
+                double reference_accuracy = paramsBlock.GetDoubleOrDefault("reference_accuracy");
 
                 temperatureData = new TemperatureData(
                     normalize,
@@ -133,7 +133,7 @@ namespace Calibration.IO.toml
                     (string)paramsBlock["unit_t"],
                     t_adc,
                     t_ref,
-                    paramsBlock.GetArray<double>("adc_range_t"),
+                    paramsBlock.GetArrayOrDefault<double>("adc_range_t"),
                     [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                     check_count,
                     accuracy_class.Value,
@@ -150,7 +150,7 @@ namespace Calibration.IO.toml
                     (string)paramsBlock["unit_t"],
                     t_adc,
                     t_ref,
-                    paramsBlock.GetArray<double>("adc_range_t"),
+                    paramsBlock.GetArrayOrDefault<double>("adc_range_t"),
                     [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                     check_count,
                     Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),

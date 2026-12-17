@@ -10,10 +10,10 @@
     <ApplicationIcon>Resources\favicon.ico</ApplicationIcon>
 
 	  <!-- Основная версия по умолчанию для FileVersion, AssemblyVersion и InformationalVersion -->
-	  <Version>0.3.7</Version>
+	  <Version>0.3.8</Version>
 
 	  <!-- Отдельная версия файла (отображается в «Свойства -> Подробно -> Версия файла» в Windows) -->
-	  <FileVersion>0.3.7.0</FileVersion>
+	  <FileVersion>0.3.8.0</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

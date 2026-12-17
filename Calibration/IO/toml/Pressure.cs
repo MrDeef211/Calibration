@@ -141,14 +141,14 @@ namespace Calibration.IO.toml
             TomlArray range_p = (TomlArray)paramsBlock["range_p"];
             TomlArray range_t = (TomlArray)paramsBlock["range_t"];
 
-            double accuracyMarginFactor = paramsBlock.GetDouble("accuracy_margin_factor", 0.8);
-            double temperatureCoefficient = paramsBlock.GetDouble("temperature_coefficient", 0.002);
+            double accuracyMarginFactor = paramsBlock.GetDoubleOrDefault("accuracy_margin_factor", 0.8);
+            double temperatureCoefficient = paramsBlock.GetDoubleOrDefault("temperature_coefficient", 0.002);
 
             PressureData pressureData;
 
             if (paramsBlock.TryGetDouble("accuracy_class", out double? accuracy_class))
             {
-                double reference_accuracy = paramsBlock.GetDouble("reference_accuracy");
+                double reference_accuracy = paramsBlock.GetDoubleOrDefault("reference_accuracy");
                 pressureData = new PressureData(
                     normalize,
                     (int)(long)paramsBlock["polynomial_degree_p"],
@@ -160,11 +160,11 @@ namespace Calibration.IO.toml
                     t_adc,
                     p_ref,
                     t_ref,
-                    paramsBlock.GetArray<double>("adc_range_p"),
-                    paramsBlock.GetArray<double>("adc_range_t"),
+                    paramsBlock.GetArrayOrDefault<double>("adc_range_p"),
+                    paramsBlock.GetArrayOrDefault<double>("adc_range_t"),
                     [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                     [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                    paramsBlock.GetArray<int>("check_grid", [100, 100]),
+                    paramsBlock.GetArrayOrDefault<int>("check_grid", [100, 100]),
                     accuracy_class.Value,
                     accuracyMarginFactor,
                     reference_accuracy,
@@ -184,11 +184,11 @@ namespace Calibration.IO.toml
                     t_adc,
                     p_ref,
                     t_ref,
-                    paramsBlock.GetArray<double>("adc_range_p"),
-                    paramsBlock.GetArray<double>("adc_range_t"),
+                    paramsBlock.GetArrayOrDefault<double>("adc_range_p"),
+                    paramsBlock.GetArrayOrDefault<double>("adc_range_t"),
                     [.. range_p.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
                     [.. range_t.Select(x => Convert.ToDouble(x, CultureInfo.InvariantCulture))],
-                    paramsBlock.GetArray<int>("check_grid", [100, 100]),
+                    paramsBlock.GetArrayOrDefault<int>("check_grid", [100, 100]),
                     Convert.ToDouble(paramsBlock["max_error_limit"], CultureInfo.InvariantCulture),
                     Convert.ToDouble(paramsBlock["rms_error_limit"], CultureInfo.InvariantCulture),
                     Convert.ToDouble(paramsBlock["std_dev_limit"], CultureInfo.InvariantCulture),
